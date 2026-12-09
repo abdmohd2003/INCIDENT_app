@@ -1,4 +1,4 @@
-FROM oven/bun:1 AS base
+FROM oven/bun:1.3.14 AS base
 
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -11,7 +11,7 @@ COPY src ./src
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build bunx prisma generate
 RUN bun run build
 
-FROM oven/bun:1 AS runtime
+FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 

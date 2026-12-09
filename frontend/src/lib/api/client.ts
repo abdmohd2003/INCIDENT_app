@@ -52,6 +52,8 @@ export async function apiClient<T>(
         window.location.pathname + window.location.search;
 
       if (currentPath !== "/login") {
+        // A hard navigation also discards cached authenticated data after expiry.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = `/login?redirect=${encodeURIComponent(
           currentPath,
         )}`;
