@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/lib/auth/auth-context";
+import { DEMO_SCENARIO_PATH } from "@/lib/project";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Activity, ArrowLeft, Loader2, MessageSquare, Pencil, UserRound } from "lucide-react";
@@ -44,6 +46,7 @@ const STATUS_LABELS: Record<IncidentStatus, string> = {
 export default function IncidentDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { can } = useCan();
+  const { isDemo } = useAuth();
   const canMutate = can(["ADMIN", "RESPONDER"]);
   const { data: incident, isLoading, isError, error } = useIncident(id);
   const {
@@ -206,20 +209,22 @@ export default function IncidentDetailsPage() {
         )}
       </header>
 
+      {isDemo && `/incidents/${id}` === DEMO_SCENARIO_PATH && <section className="mb-6 rounded-lg border border-primary/25 bg-primary/5 p-4" aria-label="Sample incident guide"><h2 className="text-sm font-medium">Inside the sample response</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">Start with the impact, read the responder notes, then follow the timeline. This fictional incident was resolved in 47 minutes.</p><nav aria-label="Response sections" className="mt-3 flex flex-wrap gap-5 text-sm text-primary"><a href="#incident-context" className="hover:underline">Impact and context</a><a href="#response-comments" className="hover:underline">Responder notes</a><a href="#response-timeline" className="hover:underline">Response timeline</a></nav></section>}
+
       <div className="mb-6 overflow-x-auto">
         <StatusStepper currentStatus={incident.status} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
-          <section className="rounded-lg border border-border bg-card p-5">
+          <section id="incident-context" className="rounded-lg border border-border bg-card p-5">
             <h2 className="mb-4 font-semibold">Incident details</h2>
             <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
               {incident.description || "No description provided."}
             </p>
           </section>
 
-          <section className="rounded-lg border border-border bg-card p-5">
+          <section id="response-comments" className="rounded-lg border border-border bg-card p-5">
             <h2 className="mb-4 font-semibold">Comments</h2>
             {commentsLoading ? (
               <p className="text-sm text-muted-foreground">Loading comments...</p>
@@ -266,7 +271,7 @@ export default function IncidentDetailsPage() {
             )}
           </section>
 
-          <section className="rounded-lg border border-border bg-card p-5">
+          <section id="response-timeline" className="rounded-lg border border-border bg-card p-5">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
               <Activity className="size-4" />Timeline
             </h2>
@@ -360,7 +365,7 @@ export default function IncidentDetailsPage() {
                 <dd className="mt-1 break-all font-mono text-xs">{incident.id}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Created by ID</dt>
+                <dt className="text-xs text-muted-foreground">Created by</dt>
                 <dd className="mt-1 break-all text-xs">{incident.createdBy?.name ?? incident.createdById}</dd>
               </div>
               <div>

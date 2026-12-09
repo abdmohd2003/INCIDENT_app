@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ScenarioGuide } from "@/components/demo/scenario-guide";
 import {
   Activity,
   AlertTriangle,
@@ -58,7 +59,7 @@ export default function DashboardPage() {
 
   if (isError || !data) {
     return (
-      <main className="p-4 sm:p-6">
+      <div className="p-4 sm:p-6">
         <div role="alert" className="max-w-xl border border-destructive/40 bg-card p-6">
           <h1 className="font-semibold">Dashboard unavailable</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -68,7 +69,7 @@ export default function DashboardPage() {
             <RotateCcw className={isFetching ? "animate-spin" : ""} />Retry
           </Button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -77,7 +78,7 @@ export default function DashboardPage() {
   const severityMax = Math.max(1, ...data.bySeverity.map((item) => item.count));
 
   return (
-    <main className="space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="micro-label text-muted-foreground">Operations overview</p>
@@ -87,6 +88,8 @@ export default function DashboardPage() {
           All incidents<ArrowUpRight className="size-4" />
         </Link>
       </header>
+
+      <ScenarioGuide />
 
       {noIncidents && (
         <section className="border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
@@ -105,11 +108,11 @@ export default function DashboardPage() {
         <div className="min-w-0 border border-border bg-card p-4 sm:p-5">
           <div className="mb-4">
             <h2 className="font-semibold">Incidents · last 14 days</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Created per day</p>
+            <p className="mt-1 text-xs text-muted-foreground">Created per day (UTC)</p>
           </div>
           <div className="h-64 w-full" role="img" aria-label="Bar chart of incidents created over the last 14 days">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+              <BarChart data={data.daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="date"
@@ -212,7 +215,7 @@ export default function DashboardPage() {
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

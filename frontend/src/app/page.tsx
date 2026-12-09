@@ -1,126 +1,57 @@
-// import Image from "next/image";
-
-// export default function Home() {
-//   return (
-//     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-//       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-//         <Image
-//           className="dark:invert h-5 w-[100px]"
-//           src="/next.svg"
-//           alt="Next.js logo"
-//           width={100}
-//           height={20}
-//           priority
-//         />
-//         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-//           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-//             To get started, edit the{" "}
-//             <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-//               page.tsx
-//             </code>{" "}
-//             file.
-//           </h1>
-//           <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-//             Looking for a starting point or more instructions? Head over to{" "}
-//             <a
-//               href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//               className="font-medium text-zinc-950 dark:text-zinc-50"
-//             >
-//               Templates
-//             </a>{" "}
-//             or the{" "}
-//             <a
-//               href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//               className="font-medium text-zinc-950 dark:text-zinc-50"
-//             >
-//               Learning
-//             </a>{" "}
-//             center.
-//           </p>
-//         </div>
-//         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-//           <a
-//             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-//             href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             <Image
-//               className="dark:invert h-[14px] w-4"
-//               src="/vercel.svg"
-//               alt="Vercel logomark"
-//               width={16}
-//               height={14}
-//             />
-//             Deploy Now
-//           </a>
-//           <a
-//             className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-//             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             Documentation
-//           </a>
-//         </div>
-//       </main>
-//     </div>
-//   );
-// }
-//=======================
-// import { SeverityBadge } from "@/components/incidents/severity-badge";
-// import { StatusBadge } from "@/components/incidents/status-badge";
-// import { StatusStepper } from "@/components/incidents/status-stepper";
-
-// export default function Home() {
-//   return (
-//     <main className="min-h-screen space-y-8 p-8">
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Severity</h2>
-
-//         <div className="flex flex-wrap gap-2">
-//           <SeverityBadge severity="SEV1" />
-//           <SeverityBadge severity="SEV2" />
-//           <SeverityBadge severity="SEV3" />
-//           <SeverityBadge severity="SEV4" />
-//         </div>
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Status</h2>
-
-//         <div className="flex flex-wrap gap-2">
-//           <StatusBadge status="OPEN" />
-//           <StatusBadge status="INVESTIGATING" />
-//           <StatusBadge status="MITIGATING" />
-//           <StatusBadge status="RESOLVING" />
-//           <StatusBadge status="RESOLVED" />
-//         </div>
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Status Stepper</h2>
-
-//         <StatusStepper currentStatus="MITIGATING" />
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Keyboard Focus Test</h2>
-
-//         <button
-//           type="button"
-//           className="rounded-md bg-primary px-4 py-2 text-primary-foreground"
-//         >
-//           Test Button
-//         </button>
-//       </section>
-//     </main>
-//   );
-// }
-
-//=======================
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { DemoEntryButton } from "@/components/demo/entry-button";
+import { SOURCE_URL } from "@/lib/project";
+import styles from "./page.module.css";
 
 export default function Home() {
-  redirect("/dashboard");
+  return <div className={styles.page}>
+    <div className={styles.shell}>
+      <header className={styles.nav}>
+        <Link href="/" className={styles.brand}><ShieldAlert size={24} aria-hidden="true" />Incident Management</Link>
+        <nav aria-label="Project navigation" className={styles.links}>
+          <Link href="/about">Case study</Link>
+          <a href={SOURCE_URL} target="_blank" rel="noreferrer">View source</a>
+        </nav>
+      </header>
+      <main>
+        <section className={styles.hero} aria-labelledby="hero-title">
+          <div className={styles.intro}>
+            <h1 id="hero-title">When production breaks, keep the response moving.</h1>
+            <p>A workspace for the people resolving an incident. Track ownership, follow the response, and keep a clear record of what happened.</p>
+            <div className={styles.actions}><DemoEntryButton className={styles.entry} /></div>
+            <p className={styles.caption}>No account needed. A read-only workspace with fictional data.</p>
+          </div>
+          <div className={styles.preview} aria-label="Preview of the fictional checkout incident">
+            <div className={styles.previewHeader}><span>Response walkthrough</span><span>Fictional incident</span></div>
+            <div className={styles.previewBody}>
+              <span className={styles.severity}>SEV1 · Checkout</span>
+              <h2>Checkout errors after a payment release</h2>
+              <p className={styles.description}>A deployment goes wrong. The team follows the evidence, rolls back, and records the recovery.</p>
+              <ol className={styles.timeline}>
+                <li><time>+0 min</time><div><strong>Declare and assign</strong><p>Checkout errors reach 18%. Sam takes ownership.</p></div></li>
+                <li><time>+14 min</time><div><strong>Find the contributing change</strong><p>Responders correlate the spike with release v2.8.1.</p></div></li>
+                <li><time>+32 min</time><div><strong>Roll back and verify</strong><p>The release is reverted. The team watches recovery.</p></div></li>
+                <li><time>+47 min</time><div><strong>Resolve with a record</strong><p>Comments and status changes remain in the timeline.</p></div></li>
+              </ol>
+              <div className={styles.outcome}><CheckCircle2 size={17} aria-hidden="true" /><span>Recovery verified. Every response decision has context.</span></div>
+            </div>
+          </div>
+        </section>
+        <section className={styles.notes} aria-labelledby="engineering-title">
+          <h2 id="engineering-title">Built around the response.</h2>
+          <div className={styles.decisions}>
+            <article><h3>One shared view</h3><p>Realtime updates refresh incident details across connected browsers. Reconnecting clients fetch current data again.</p></article>
+            <article><h3>A record you can follow</h3><p>Incident changes and their timeline entries are saved together, so the response has an auditable history.</p></article>
+            <article><h3>Permissions that hold</h3><p>Roles are enforced by the API. Public visitors can explore the workspace without changing incident data.</p></article>
+          </div>
+          <Link className={styles.textLink} href="/about">Read the engineering case study</Link>
+        </section>
+      </main>
+      <footer className={styles.footer}>
+        <p>A full-stack portfolio project by Abdullah Mohammed.</p>
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer">Code, tests, and architecture</a>
+      </footer>
+    </div>
+  </div>;
 }

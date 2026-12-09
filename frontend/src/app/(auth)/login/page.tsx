@@ -9,12 +9,15 @@ import { toast } from "sonner";
 
 import { safeRedirect } from "@/lib/auth/session";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useAuthConfig } from "@/lib/auth/use-auth-config";
+import { DemoAccessScreen } from "@/components/demo/access-screen";
 
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const { login, isAuthenticated, isLoading } = useAuth();
+  const authConfig = useAuthConfig();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,13 +75,15 @@ function LoginPageContent() {
     }
   }
 
-  if (isLoading || isAuthenticated) {
+  if (isLoading || isAuthenticated || authConfig.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
       </div>
     );
   }
+
+  if (authConfig.data?.demoEnabled) return <DemoAccessScreen destination={safeRedirect(searchParams.get("redirect"))} />;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
@@ -200,12 +205,12 @@ function LoginPageContent() {
           Secure access to incident response operations.
         </p>
 
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        {authConfig.data?.registrationEnabled && <p className="mt-4 text-center text-sm text-muted-foreground">
           New to the workspace?{" "}
           <Link href="/register" className="font-medium text-violet-400 hover:text-violet-300">
             Create an account
           </Link>
-        </p>
+        </p>}
       </section>
     </main>
   );

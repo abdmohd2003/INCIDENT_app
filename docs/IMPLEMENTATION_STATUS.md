@@ -18,7 +18,9 @@ Validation: ten real PostgreSQL/Redis/HTTP/Socket.IO integration tests, two redi
 
 ## Phase 3: recruiter experience
 
-Pending: landing page, guided incident scenario, Notifications, useful Team page, error recovery, and browser verification.
+Implemented: a public landing page, one-click entry, a guided checkout incident, Notifications with session-private read state, a real Team directory, debounced incident search, visible connection status, project case study, metadata, and error/404 recovery. Public auth pages explain demo access instead of presenting disabled registration flows. The existing workspace styling and development role preview for non-demo accounts are preserved.
+
+Validation: the optimized production build passed a real Chromium journey at desktop and mobile sizes, covering demo entry, cookie boundaries, CSRF rejection, realtime connection, incident browsing/search, private inbox state, reload persistence, deep-link entry, logout, navigation, overflow, and recovery pages. No browser page exceptions were observed. Browser testing found and verified a fix for a logout/guard navigation race. Phase 2's GitHub CI also passed.
 
 ## Phase 4: release preparation
 

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-geist-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --background: #f7f7f8;
   --foreground: #18181b;
 
@@ -132,6 +134,8 @@
 html {
   background: var(--background);
 }
+
+[id] { scroll-margin-top: 6rem; }
 
 body {
   min-height: 100vh;

@@ -6,6 +6,8 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { Header } from "@/components/shell/header";
 import { Sidebar } from "@/components/shell/sidebar";
+import { useAuth } from "@/lib/auth/auth-context";
+import Link from "next/link";
 
 export default function ProtectedLayout({
   children,
@@ -14,6 +16,7 @@ export default function ProtectedLayout({
 }>) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const { isDemo } = useAuth();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -55,7 +58,9 @@ export default function ProtectedLayout({
           onSearchClick={() => setCommandOpen(true)}
         />
 
-        <main className="min-h-[calc(100vh-3.5rem)] lg:ml-16">
+        {isDemo && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 px-4 py-2 text-xs text-muted-foreground lg:ml-16"><p>Public demo. Fictional data, read-only incident access.</p><Link href="/about" className="text-primary hover:underline">About the project</Link></div>}
+
+        <main id="workspace-content" tabIndex={-1} className="min-h-[calc(100vh-3.5rem)] lg:ml-16">
           {children}
         </main>
 

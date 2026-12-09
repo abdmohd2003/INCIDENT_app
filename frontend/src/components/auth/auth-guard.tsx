@@ -10,7 +10,7 @@ export function AuthGuard({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, signedOut } = useAuth();
 
   const router = useRouter();
   const pathname = usePathname();
@@ -20,10 +20,10 @@ export function AuthGuard({
       const redirect = pathname || "/";
 
       router.replace(
-        `/login?redirect=${encodeURIComponent(redirect)}`,
+        signedOut ? "/" : `/login?redirect=${encodeURIComponent(redirect)}`,
       );
     }
-  }, [isAuthenticated, isLoading, pathname, router]);
+  }, [isAuthenticated, isLoading, signedOut, pathname, router]);
 
   if (isLoading) {
     return (

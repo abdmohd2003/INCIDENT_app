@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useEffect } from "react";
+import { useAuthConfig } from "@/lib/auth/use-auth-config";
+import { DemoAccessScreen } from "@/components/demo/access-screen";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -18,6 +21,8 @@ import {
 export default function RegisterPage() {
   const router = useRouter();
   const { register: createAccount, isAuthenticated, isLoading } = useAuth();
+  const authConfig = useAuthConfig();
+  useEffect(() => { if (!isLoading && isAuthenticated) router.replace("/dashboard"); }, [isLoading, isAuthenticated, router]);
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -38,13 +43,16 @@ export default function RegisterPage() {
     }
   });
 
-  if (isLoading || isAuthenticated) {
+  if (isLoading || isAuthenticated || authConfig.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="size-5 animate-spin text-violet-500" />
       </div>
     );
   }
+
+  if (authConfig.data?.demoEnabled) return <DemoAccessScreen />;
+  if (!authConfig.data?.registrationEnabled) return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6"><h1 className="text-2xl font-semibold">Registration is closed</h1><p className="mt-4 text-sm text-muted-foreground">Sign in with an existing workspace account.</p><Link href="/login" className="mt-6 text-primary underline">Go to sign in</Link></main>;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">

@@ -3,7 +3,7 @@
 import {
   Bell,
   LayoutDashboard,
-  Settings,
+  BookOpen,
   ShieldAlert,
   Users,
 } from "lucide-react";
@@ -52,13 +52,13 @@ export function Sidebar({
         "fixed inset-y-0 left-0 z-40 flex w-16 flex-col border-r border-border bg-background",
         "transition-transform duration-200",
         "lg:translate-x-0",
-        mobileOpen ? "translate-x-0" : "-translate-x-full",
+        mobileOpen ? "translate-x-0" : "hidden lg:flex",
       )}
     >
       <div className="flex h-14 items-center justify-center border-b border-border">
         <Link
-          href="/dashboard"
-          aria-label="Incident Management Platform"
+          href="/"
+          aria-label="Project overview"
           onClick={onNavigate}
           className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground transition-ui hover:opacity-90"
         >
@@ -83,6 +83,8 @@ export function Sidebar({
               href={item.href}
               onClick={onNavigate}
               aria-label={item.label}
+              title={item.label}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex size-10 items-center justify-center rounded-md",
                 "transition-ui",
@@ -99,12 +101,13 @@ export function Sidebar({
 
       <div className="flex items-center justify-center border-t border-border py-3">
         <Link
-          href="/settings/team"
-          aria-label="Settings"
+          href="/about"
+          aria-label="About this project"
+          title="About this project"
           onClick={onNavigate}
           className="flex size-10 items-center justify-center rounded-md text-muted-foreground transition-ui hover:bg-muted hover:text-foreground"
         >
-          <Settings className="size-5" />
+          <BookOpen className="size-5" />
         </Link>
       </div>
     </aside>
