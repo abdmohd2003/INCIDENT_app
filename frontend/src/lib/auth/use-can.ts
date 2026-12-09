@@ -6,25 +6,25 @@ import { useAuth } from "@/lib/auth/auth-context";
 import type { AuthRole } from "@/lib/auth/session";
 
 export function useCan() {
-  const { user } = useAuth();
+  const { roleForUi } = useAuth();
 
   const can = useCallback(
     (roles: AuthRole | AuthRole[]) => {
-      if (!user) {
+      if (!roleForUi) {
         return false;
       }
 
       const allowedRoles = Array.isArray(roles) ? roles : [roles];
 
-      return allowedRoles.includes(user.role);
+      return allowedRoles.includes(roleForUi);
     },
-    [user],
+    [roleForUi],
   );
 
   return {
     can,
-    isAdmin: user?.role === "ADMIN",
-    isResponder: user?.role === "RESPONDER",
-    isViewer: user?.role === "VIEWER",
+    isAdmin: roleForUi === "ADMIN",
+    isResponder: roleForUi === "RESPONDER",
+    isViewer: roleForUi === "VIEWER",
   };
 }

@@ -293,6 +293,39 @@ export const transitionIncidentStatus = async (
   return updatedIncident;
 };
 
+
+// Reopening is intentionally separate from ordinary forward workflow transitions.
+// Only RESOLVED incidents can be reopened, and every reopen is audited.
+export const reopenIncident = async (incidentId: string, userId: string) => {
+  const incident = await prisma.incident.findUnique({ where: { id: incidentId } });
+
+  if (!incident) {
+    throw new HttpError(404, "INCIDENT_NOT_FOUND", "Incident not found");
+  }
+  if (incident.status !== "RESOLVED") {
+    throw new HttpError(409, "INCIDENT_NOT_RESOLVED", "Only resolved incidents can be reopened");
+  }
+
+  const updatedIncident = await prisma.$transaction(async (tx) => {
+    const updated = await tx.incident.update({
+      where: { id: incidentId },
+      data: { status: "OPEN", resolvedAt: null },
+    });
+    await tx.incidentEvent.create({
+      data: {
+        type: "STATUS_CHANGED",
+        message: "Incident reopened: status changed from RESOLVED to OPEN",
+        incidentId,
+        userId,
+      },
+    });
+    return updated;
+  });
+
+  publishIncidentStatusChanged({ incidentId, incident: updatedIncident, userId, status: "OPEN" });
+  return updatedIncident;
+};
+
 // ASSIGN INCIDENT
 export const assignIncident = async (
   incidentId: string,

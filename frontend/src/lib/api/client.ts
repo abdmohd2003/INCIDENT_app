@@ -34,12 +34,17 @@ export async function apiClient<T>(
     }
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...requestOptions,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...requestOptions,
+      headers,
+    });
+  } catch {
+    throw new Error("Unable to reach the server. Check your connection and try again.");
+  }
 
-  if (response.status === 401) {
+  if (response.status === 401 && !skipAuth) {
     clearStoredSession();
 
     if (typeof window !== "undefined") {
@@ -59,14 +64,22 @@ export async function apiClient<T>(
   const data: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message =
-      typeof data === "object" &&
-      data !== null &&
-      "message" in data &&
-      typeof data.message === "string"
-        ? data.message
-        : "Request failed";
+    const code = typeof data === "object" && data !== null && "error" in data
+      && typeof data.error === "object" && data.error !== null && "code" in data.error
+      && typeof data.error.code === "string" ? data.error.code : "";
 
+    if (code === "INVALID_CREDENTIALS") {
+      throw new Error("Invalid email or password. Please check your details and try again.");
+    }
+    if (code === "VALIDATION_ERROR") {
+      throw new Error("Please check the form fields and try again.");
+    }
+    if (response.status >= 500) {
+      throw new Error("Something went wrong on our side. Please try again shortly.");
+    }
+
+    const message = typeof data === "object" && data !== null && "message" in data
+      && typeof data.message === "string" ? data.message : "Request failed. Please try again.";
     throw new Error(message);
   }
 

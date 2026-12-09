@@ -15,6 +15,7 @@ import {
   getIncidentEvents,
   getIncidents,
   getUsers,
+  reopenIncident,
   updateIncident,
   updateIncidentStatus,
 } from "@/api/incidents/incidents";
@@ -138,6 +139,19 @@ export function useUpdateIncidentStatus(id: string) {
       queryClient.invalidateQueries({
         queryKey: incidentKeys.timeline(id),
       });
+    },
+  });
+}
+
+export function useReopenIncident(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => reopenIncident(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: incidentKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: incidentKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: incidentKeys.timeline(id) });
+      queryClient.invalidateQueries({ queryKey: dashboardStatsKey });
     },
   });
 }

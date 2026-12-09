@@ -19,6 +19,7 @@ import {
   useIncident,
   useIncidentComments,
   useIncidentTimeline,
+  useReopenIncident,
   useUpdateIncidentStatus,
   useUsers,
 } from "@/hooks/incidents/use-incidents";
@@ -64,6 +65,7 @@ export default function IncidentDetailsPage() {
     error: usersQueryError,
   } = useUsers();
   const statusMutation = useUpdateIncidentStatus(id);
+  const reopenMutation = useReopenIncident(id);
   const assignMutation = useAssignIncident(id);
   const [editOpen, setEditOpen] = useState(false);
   const [comment, setComment] = useState("");
@@ -126,6 +128,15 @@ export default function IncidentDetailsPage() {
     }
   };
 
+  const reopen = async () => {
+    try {
+      await reopenMutation.mutateAsync();
+      toast.success("Incident reopened and moved to Open.");
+    } catch (mutationError) {
+      toast.error(mutationError instanceof Error ? mutationError.message : "Failed to reopen incident.");
+    }
+  };
+
   const assign = async (userId: string) => {
     try {
       await assignMutation.mutateAsync(userId);
@@ -177,9 +188,15 @@ export default function IncidentDetailsPage() {
         {canMutate && (
           <div className="flex flex-wrap gap-2">
             {nextStatus && (
-              <Button type="button" onClick={changeStatus} disabled={statusMutation.isPending}>
+              <Button type="button" onClick={changeStatus} disabled={statusMutation.isPending || reopenMutation.isPending}>
                 {statusMutation.isPending && <Loader2 className="animate-spin" />}
                 {nextStatus === "RESOLVED" ? "Resolve incident" : `Move to ${STATUS_LABELS[nextStatus]}`}
+              </Button>
+            )}
+            {incident.status === "RESOLVED" && (
+              <Button type="button" onClick={reopen} disabled={reopenMutation.isPending || statusMutation.isPending}>
+                {reopenMutation.isPending && <Loader2 className="animate-spin" />}
+                Reopen incident
               </Button>
             )}
             <Button type="button" variant="outline" onClick={() => setEditOpen(true)}>

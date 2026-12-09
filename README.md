@@ -69,6 +69,15 @@ docker compose logs -f
 docker compose logs -f migrate api worker frontend
 ```
 
+### Development role preview
+
+The default Compose frontend runs in development mode. After signing in, the
+authenticated header includes a role preview switcher for `ADMIN`, `RESPONDER`,
+and `VIEWER`. It previews role-gated UI controls only; the authenticated user,
+session token, and backend permissions do not change. The preview resets when
+the session changes or the user logs out. Production builds do not show the
+switcher.
+
 Apply migrations explicitly (the normal `up` already runs this step):
 
 ```sh

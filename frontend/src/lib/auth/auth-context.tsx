@@ -41,15 +41,19 @@ type LoginResponse = {
 type AuthContextValue = {
   user: AuthUser | null;
   token: string | null;
+  rolePreview: AuthRole | null;
+  roleForUi: AuthRole | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (details: RegistrationDetails) => Promise<void>;
   logout: () => void;
+  setRolePreview: (role: AuthRole | null) => void;
   hasRole: (roles: AuthRole | AuthRole[]) => boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const ROLE_PREVIEW_ENABLED = process.env.NODE_ENV !== "production";
 
 export function AuthProvider({
   children,
@@ -57,14 +61,19 @@ export function AuthProvider({
   children: React.ReactNode;
 }>) {
   const [session, setSession] = useState<AuthSession | null>(null);
+  const [rolePreview, setRolePreviewState] = useState<AuthRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const storedSession = getStoredSession();
+    const isValidSession = storedSession && storedSession.token && storedSession.user
+      && storedSession.user.id && storedSession.user.email
+      && ["ADMIN", "RESPONDER", "VIEWER"].includes(storedSession.user.role);
+    if (storedSession && !isValidSession) clearStoredSession();
 
     // Restore browser-only storage after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSession(storedSession);
+    setSession(isValidSession ? storedSession : null);
     setIsLoading(false);
   }, []);
 
@@ -74,6 +83,8 @@ export function AuthProvider({
       !result.user ||
       !result.user.id ||
       !result.user.email ||
+      !result.user.role ||
+      !["ADMIN", "RESPONDER", "VIEWER"].includes(result.user.role) ||
       !result.token
     ) {
       throw new Error("Invalid authentication response from server");
@@ -83,10 +94,11 @@ export function AuthProvider({
       id: result.user.id,
       name: result.user.name,
       email: result.user.email,
-      role: result.user.role ?? "RESPONDER",
+      role: result.user.role,
     };
 
     const nextSession: AuthSession = { user, token: result.token };
+    setRolePreviewState(null);
     setStoredSession(nextSession);
     setSession(nextSession);
   }, []);
@@ -112,9 +124,27 @@ export function AuthProvider({
   }, [saveAuthResponse]);
 
   const logout = useCallback(() => {
+    setRolePreviewState(null);
     clearStoredSession();
     setSession(null);
   }, []);
+
+  const setRolePreview = useCallback(
+    (role: AuthRole | null) => {
+      if (!ROLE_PREVIEW_ENABLED || !session) {
+        return;
+      }
+
+      setRolePreviewState(role === session.user.role ? null : role);
+    },
+    [session],
+  );
+
+  const roleForUi = session
+    ? ROLE_PREVIEW_ENABLED
+      ? rolePreview ?? session.user.role
+      : session.user.role
+    : null;
 
   const hasRole = useCallback(
     (roles: AuthRole | AuthRole[]) => {
@@ -133,14 +163,27 @@ export function AuthProvider({
     () => ({
       user: session?.user ?? null,
       token: session?.token ?? null,
+      rolePreview: ROLE_PREVIEW_ENABLED ? rolePreview : null,
+      roleForUi,
       isAuthenticated: Boolean(session),
       isLoading,
       login,
       register,
       logout,
+      setRolePreview,
       hasRole,
     }),
-    [session, isLoading, login, register, logout, hasRole],
+    [
+      session,
+      rolePreview,
+      roleForUi,
+      isLoading,
+      login,
+      register,
+      logout,
+      setRolePreview,
+      hasRole,
+    ],
   );
 
   return (

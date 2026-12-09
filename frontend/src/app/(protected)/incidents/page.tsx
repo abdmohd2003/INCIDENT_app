@@ -176,11 +176,15 @@ export default function IncidentsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">Incidents</h1>
           <p className="mt-1 text-sm text-muted-foreground">Monitor and manage active incidents.</p>
         </div>
-        {canWrite && (
+        {canWrite ? (
           <Button type="button" onClick={() => updateListParams({ create: "1" })}>
             <Plus />
             Create incident
           </Button>
+        ) : (
+          <p className="max-w-sm text-sm text-muted-foreground" role="note">
+            Your current role is read-only. Contact an administrator if you need incident creation or response permissions.
+          </p>
         )}
       </header>
 

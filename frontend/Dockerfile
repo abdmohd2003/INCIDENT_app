@@ -5,6 +5,18 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
+FROM dependencies AS development
+
+WORKDIR /app
+ENV NODE_ENV=development
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3001
+
+COPY . .
+
+EXPOSE 3001
+CMD ["bun", "run", "dev", "--", "--hostname", "0.0.0.0"]
+
 FROM dependencies AS build
 
 ARG NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1

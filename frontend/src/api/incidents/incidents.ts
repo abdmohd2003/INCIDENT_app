@@ -82,6 +82,13 @@ export async function updateIncidentStatus(
   return response.incident;
 }
 
+export async function reopenIncident(id: string): Promise<IncidentResponse> {
+  const response = await apiClient<{ message: string; incident: Incident }>(`/incidents/${id}/reopen`, {
+    method: "POST",
+  });
+  return response.incident;
+}
+
 export async function assignIncident(
   id: string,
   input: AssignIncidentInput,
