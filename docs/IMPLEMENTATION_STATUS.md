@@ -32,6 +32,6 @@ Public hosting has not been performed: a host/account, owned domain/DNS, indepen
 
 ## Phase 5: optional portfolio depth
 
-The first correctness addition is implemented: conditional status/reopen writes and eligible-assignee checks, verified through a real responder workflow and competing-request test. The final backend suite has twelve tests and 66 assertions.
+The first correctness addition is implemented: conditional status/reopen writes and eligible-assignee checks, verified through a real responder workflow and competing-request test. A process-level shutdown regression also checks keepalive handling. The final backend suite has thirteen tests and 69 assertions.
 
 Optional further additions remain deferred: isolated writable sandboxes, a transactional notification outbox, post-incident reviews, and external integrations. These are separate additions, not claims about the initial public read-only release.

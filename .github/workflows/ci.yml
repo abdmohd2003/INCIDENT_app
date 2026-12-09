@@ -46,7 +46,7 @@ jobs:
       RUN_INTEGRATION_TESTS: "true"
       NOTIFICATION_EMAIL_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
@@ -76,8 +76,8 @@ jobs:
       NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
       NOTIFICATION_EMAIL_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements-browser.txt
@@ -89,7 +89,7 @@ jobs:
       - name: Show service state on failure
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.production.yml ps -a
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: browser-screenshots
@@ -106,7 +106,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version

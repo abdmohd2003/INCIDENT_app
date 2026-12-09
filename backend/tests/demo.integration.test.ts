@@ -33,6 +33,7 @@ suite("public demo integration", () => {
     if (process.env.NODE_ENV !== "test" || process.env.DEMO_MODE !== "true") throw new Error("Set NODE_ENV=test and DEMO_MODE=true explicitly.");
     process.env.REDIS_PREFIX += `_${crypto.randomUUID()}`;
     process.env.API_PROXY_SECRET = "integration-only-proxy-secret-32-characters";
+    process.env.SENTRY_DSN = "";
     const [{ prisma }, { rateLimitRedis }, { notificationQueue }, sessions, { seedDemo }, socket, { env }, { default: app }] = await Promise.all([
       import("../src/lib/prisma.js"), import("../src/lib/redis.js"), import("../src/queues/notification.queue.js"),
       import("../src/services/session.service.js"), import("../src/demo/seed.js"), import("../src/realtime/socket.js"),
