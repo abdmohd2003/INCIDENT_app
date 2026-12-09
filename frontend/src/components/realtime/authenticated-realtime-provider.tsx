@@ -10,10 +10,10 @@ export function AuthenticatedRealtimeProvider({
 }: {
   children: ReactNode;
 }) {
-  const { token } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <RealtimeProvider token={token}>
+    <RealtimeProvider userId={user?.id ?? null}>
       {children}
     </RealtimeProvider>
   );

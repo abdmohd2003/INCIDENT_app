@@ -6,14 +6,14 @@ import { useRealtimeIncidents } from "@/lib/realtime/use-realtime-incidents";
 
 interface RealtimeProviderProps {
   children: ReactNode;
-  token: string | null;
+  userId: string | null;
 }
 
 export function RealtimeProvider({
   children,
-  token,
+  userId,
 }: RealtimeProviderProps) {
-  useRealtimeIncidents(token);
+  useRealtimeIncidents(userId);
 
   return children;
 }

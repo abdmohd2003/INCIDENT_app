@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
+import { safeRedirect } from "@/lib/auth/session";
 import { useAuth } from "@/lib/auth/auth-context";
 
 function LoginPageContent() {
@@ -25,7 +26,7 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/dashboard";
+      const redirect = safeRedirect(searchParams.get("redirect"));
 
       router.replace(redirect);
     }
@@ -56,7 +57,7 @@ function LoginPageContent() {
 
       toast.success("Welcome back");
 
-      const redirect = searchParams.get("redirect") || "/dashboard";
+      const redirect = safeRedirect(searchParams.get("redirect"));
 
       router.replace(redirect);
     } catch (error) {

@@ -10,7 +10,11 @@ Audit: backend reports no advisories. Frontend has no high/critical advisories; 
 
 ## Phase 2: public demo and authentication
 
-Pending: controlled read-only demo entry, server-managed sessions, revocation/expiry, safe redirects, fictional fixtures, and permission integration tests.
+Implemented: one-click demo API, a shared fictional read-only workspace, opaque server-managed sessions stored only as hashes in PostgreSQL, a same-origin HttpOnly cookie proxy, same-origin mutation checks, revocation and expiry, and one-use 30-second realtime tickets. Logout disconnects the current session's sockets; expiry also disconnects established sockets. Backend permission enforcement remains authoritative.
+
+Demo mode rejects business-data writes and credential registration/login, and refuses to start with outbound email enabled. Notification read receipts belong to individual sessions, so one visitor cannot change another visitor's inbox state. Fictional fixtures are repeatable and chronological; the active SEV1 metric includes every non-resolved state.
+
+Validation: ten real PostgreSQL/Redis/HTTP/Socket.IO integration tests, two redirect-boundary tests, both type checks, strict frontend lint, and production builds. Phase 1's remote GitHub CI passed. Integration tests are guarded to require an explicitly selected local `*_test` database and test Redis namespace.
 
 ## Phase 3: recruiter experience
 

@@ -14,11 +14,37 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: incident_test
+          POSTGRES_USER: incident
+          POSTGRES_PASSWORD: incident-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U incident -d incident_test"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 15
     defaults:
       run:
         working-directory: backend
     env:
       DATABASE_URL: postgresql://incident:incident-test@localhost:5432/incident_test
+      NODE_ENV: test
+      DEMO_MODE: "true"
+      REDIS_URL: redis://localhost:6379
+      REDIS_PREFIX: incident_test_ci
+      LOG_LEVEL: silent
+      RUN_INTEGRATION_TESTS: "true"
+      NOTIFICATION_EMAIL_ENABLED: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -26,7 +52,9 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bunx prisma generate
+      - run: bunx prisma migrate deploy
       - run: bun run typecheck
+      - run: bun test
       - run: bun run build
       - run: bun audit --audit-level=high
 
@@ -41,6 +69,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - run: bun test tests
       - run: bun run lint --max-warnings=0
       - run: bun run build
       - run: bun audit --audit-level=high

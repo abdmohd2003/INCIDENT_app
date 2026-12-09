@@ -4,6 +4,8 @@ declare global {
             user?: {
                 id: string;
                 role: "ADMIN" | "RESPONDER" | "VIEWER";
+                sessionId: string;
+                isDemo: boolean;
             };
         }
     }

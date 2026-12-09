@@ -96,7 +96,7 @@ export default function DashboardPage() {
 
       <section aria-label="Incident statistics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active" value={data.active} icon={<Activity className="size-4" />} />
-        <StatCard label="SEV1 open" value={sev1Open} icon={<AlertTriangle className="size-4" />} emphasis={sev1Open > 0} />
+        <StatCard label="SEV1 active" value={sev1Open} icon={<AlertTriangle className="size-4" />} emphasis={sev1Open > 0} />
         <StatCard label="Mean time to resolve" value={data.mttrMinutes === null ? "—" : formatDuration(data.mttrMinutes)} icon={<Clock3 className="size-4" />} />
         <StatCard label="Resolved · 7 days" value={data.resolved7d} icon={<RotateCcw className="size-4" />} />
       </section>

@@ -19,6 +19,32 @@ model User {
   comments          IncidentComment[]
   events            IncidentEvent[]   @relation("EventUser")
   notifications     Notification[]
+  sessions          AuthSession[]
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  receipts  NotificationReceipt[]
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model NotificationReceipt {
+  sessionId      String
+  notificationId String
+  readAt         DateTime     @default(now())
+  session        AuthSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, notificationId])
+  @@index([notificationId])
 }
 
 model Incident {
@@ -82,6 +108,7 @@ model Notification {
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   incident Incident? @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  receipts NotificationReceipt[]
 
   @@index([userId, isRead])
   @@index([userId, createdAt])

@@ -184,6 +184,10 @@ export const getIncidentById = async (id: string) => {
     where: {
       id,
     },
+    include: {
+      assignedTo: { select: { id: true, name: true, email: true, role: true } },
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
   });
 };
 
