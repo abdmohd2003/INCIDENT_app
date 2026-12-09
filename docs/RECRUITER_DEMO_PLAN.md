@@ -2,6 +2,8 @@
 
 Assessed on 9 December 2026. Audience: recruiters and engineering interviewers. This pass is an assessment and implementation plan; no application changes or deployment were requested for this pass.
 
+Implementation began on 10 December following authorization. The findings below preserve the original assessment; use [implementation status](IMPLEMENTATION_STATUS.md), [current architecture](ARCHITECTURE.md), and [release verification](VALIDATION.md) for the resulting application.
+
 ## Recommendation
 
 Ship a polished, reliable public demo that explains your work immediately. Keep the existing Next.js + Bun/Express + PostgreSQL + Redis/BullMQ + Socket.IO architecture. It already provides enough technical depth for a portfolio; the immediate value is making that depth easy to see and proving it works.

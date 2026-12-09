@@ -176,4 +176,50 @@ suite("public demo integration", () => {
       expect((await request("/incidents", viewer.token, { method: "POST", body: JSON.stringify({ title: "Denied" }) })).status).toBe(403);
     } finally { modules.env.DEMO_MODE = true; }
   });
+
+  test("demo seeding and access refuse databases containing unrelated records", async () => {
+    const other = await modules.prisma.user.create({ data: {
+      name: "Isolated test record", email: `isolation-${crypto.randomUUID()}@example.invalid`, passwordHash: "not-a-login-credential", role: "VIEWER",
+    } });
+    try {
+      await expect(modules.seed(modules.prisma)).rejects.toThrow("dedicated fictional dataset");
+      expect((await request("/auth/demo", undefined, { method: "POST" })).status).toBe(503);
+      expect((await request("/incidents", first.token)).status).toBe(503);
+    } finally { await modules.prisma.user.delete({ where: { id: other.id } }); }
+  });
+
+  test("responders can complete the workflow and competing transitions produce one audit event", async () => {
+    modules.env.DEMO_MODE = false;
+    let incidentId: string | undefined;
+    try {
+      const responder = await modules.sessions.createSession("c000000000000000000000003");
+      const created = await request("/incidents", responder.token, { method: "POST", body: JSON.stringify({ title: "Integration-only workflow", severity: "SEV2" }) });
+      expect(created.status).toBe(201);
+      incidentId = (await created.json()).id;
+      const path = `/incidents/${incidentId}`;
+      expect((await request(`${path}/assign`, responder.token, { method: "PATCH", body: JSON.stringify({ userId: first.user.id }) })).status).toBe(409);
+      expect((await request(`${path}/assign`, responder.token, { method: "PATCH", body: JSON.stringify({ userId: responder.user.id }) })).status).toBe(200);
+      expect((await request(`${path}/comments`, responder.token, { method: "POST", body: JSON.stringify({ content: "Investigation note" }) })).status).toBe(201);
+      const competing = await Promise.all([1, 2].map(() => request(`${path}/status`, responder.token, { method: "PATCH", body: JSON.stringify({ status: "INVESTIGATING" }) })));
+      expect(competing.map((response) => response.status).sort()).toEqual([200, 409]);
+      expect(await modules.prisma.incidentEvent.count({ where: { incidentId, type: "STATUS_CHANGED" } })).toBe(1);
+      expect((await request(`${path}/status`, responder.token, { method: "PATCH", body: JSON.stringify({ status: "RESOLVED" }) })).status).toBe(409);
+      for (const status of ["MITIGATING", "RESOLVING", "RESOLVED"]) {
+        expect((await request(`${path}/status`, responder.token, { method: "PATCH", body: JSON.stringify({ status }) })).status).toBe(200);
+      }
+      const resolved = await (await request(path, responder.token)).json();
+      expect(Date.parse(resolved.resolvedAt)).toBeGreaterThanOrEqual(Date.parse(resolved.createdAt));
+      const reopen = await Promise.all([1, 2].map(() => request(`${path}/reopen`, responder.token, { method: "POST" })));
+      expect(reopen.map((response) => response.status).sort()).toEqual([200, 409]);
+      const reopened = await (await request(path, responder.token)).json();
+      expect(reopened.status).toBe("OPEN");
+      expect(reopened.resolvedAt).toBeNull();
+      expect(await modules.prisma.incidentEvent.count({ where: { incidentId, message: { contains: "reopened" } } })).toBe(1);
+      const comments = await (await request(`${path}/comments`, responder.token)).json();
+      expect(comments.comments).toHaveLength(1);
+    } finally {
+      if (incidentId) await modules.prisma.incident.deleteMany({ where: { id: incidentId } });
+      modules.env.DEMO_MODE = true;
+    }
+  });
 });

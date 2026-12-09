@@ -4,6 +4,7 @@ import { createSession } from "./session.service.js";
 import { HttpError } from "../lib/http-error.js";
 import { env } from "../config/env.js";
 import { DEMO_VIEWER_ID } from "../demo/constants.js";
+import { assertDemoDataset } from "../demo/dataset.js";
 
 export async function registerUser(name: string, email: string, password: string) {
   if (env.DEMO_MODE || !env.REGISTRATION_ENABLED) {
@@ -29,6 +30,7 @@ export async function loginUser(email: string, password: string) {
 
 export async function enterDemo() {
   if (!env.DEMO_MODE) throw new HttpError(404, "DEMO_DISABLED", "The public demo is not enabled.");
+  await assertDemoDataset(prisma);
   const user = await prisma.user.findUnique({ where: { id: DEMO_VIEWER_ID } });
   if (!user || user.role !== "VIEWER" || user.email !== "visitor@signal.example") {
     throw new HttpError(503, "DEMO_NOT_READY", "The demo is being prepared. Please try again shortly.");

@@ -1,5 +1,7 @@
 # Incident Management App: Codebase Guide
 
+> Historical codebase snapshot from before the recruiter-demo implementation. Authentication, demo access, notifications, and deployment have since changed. Use [the current architecture](docs/ARCHITECTURE.md), [README](README.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md) for the active release.
+
 This guide documents the repository as it exists now. It covers project-owned
 source, configuration, migrations, static assets, and checked-in tool guidance.
 It does not document the internal source of packages under `node_modules`, nor

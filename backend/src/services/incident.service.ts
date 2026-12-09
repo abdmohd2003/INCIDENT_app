@@ -259,15 +259,19 @@ export const transitionIncidentStatus = async (
       : null;
 
   const updatedIncident = await prisma.$transaction(async (tx) => {
-    const updatedIncident = await tx.incident.update({
+    const changed = await tx.incident.updateMany({
       where: {
         id: incidentId,
+        status: incident.status,
       },
       data: {
         status: newStatus,
         resolvedAt,
       },
     });
+
+    if (changed.count !== 1) throw new HttpError(409, "INCIDENT_CHANGED", "The incident changed during this action. Refresh and try again.");
+    const updatedIncident = await tx.incident.findUniqueOrThrow({ where: { id: incidentId } });
 
     await tx.incidentEvent.create({
       data: {
@@ -311,10 +315,12 @@ export const reopenIncident = async (incidentId: string, userId: string) => {
   }
 
   const updatedIncident = await prisma.$transaction(async (tx) => {
-    const updated = await tx.incident.update({
-      where: { id: incidentId },
+    const changed = await tx.incident.updateMany({
+      where: { id: incidentId, status: "RESOLVED" },
       data: { status: "OPEN", resolvedAt: null },
     });
+    if (changed.count !== 1) throw new HttpError(409, "INCIDENT_CHANGED", "The incident was already changed. Refresh and try again.");
+    const updated = await tx.incident.findUniqueOrThrow({ where: { id: incidentId } });
     await tx.incidentEvent.create({
       data: {
         type: "STATUS_CHANGED",
@@ -355,6 +361,8 @@ export const assignIncident = async (
   if (!user) {
     throw new HttpError(404, "USER_NOT_FOUND", "User not found");
   }
+
+  if (user.role === "VIEWER") throw new HttpError(409, "INVALID_ASSIGNEE", "Assign incidents to an admin or responder who can act on them.");
 
   const result = await prisma.$transaction(async (tx) => {
     const updatedIncident = await tx.incident.update({

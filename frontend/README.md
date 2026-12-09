@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Incident Management frontend
 
-## Getting Started
+Next.js 16.5.1, React, TanStack Query, and the existing component system. The public landing page leads to a fictional read-only workspace; `/about` explains the architecture and limitations.
 
-First, run the development server:
+Use Bun 1.3.14. Preserve any existing local environment file and add values from `.env.example`:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- `API_INTERNAL_URL`: server-to-server API base, including `/api/v1`.
+- `API_PROXY_SECRET`: same private value as the API; never prefix it with `NEXT_PUBLIC_`.
+- `APP_ORIGIN`: exact browser origin, used for mutation origin checks.
+- `NEXT_PUBLIC_SOCKET_URL`: browser-visible API/socket origin; baked into production bundles.
+- `NEXT_PUBLIC_REALTIME_ENABLED`: `true` unless intentionally testing manual refresh.
+
+```sh
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Development uses port 3001. All browser HTTP goes to `/api/v1` on this frontend. The cookie proxy strips persistent credentials out of authentication responses and issues HttpOnly, SameSite=Strict cookies (Secure in production). One-use realtime tickets are acquired separately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+bun test tests
+bun run typecheck
+bun run lint --max-warnings=0
+bun run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The build explicitly uses the documented Webpack backend, avoiding the restricted Turbopack helper-port behavior seen in the development environment. The production Docker image uses Next.js standalone output and includes the traced runtime, public assets, and static chunks. It runs as the non-root Bun user.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For the full app and browser tests, see the [root README](../README.md) and [deployment guide](../docs/DEPLOYMENT.md).

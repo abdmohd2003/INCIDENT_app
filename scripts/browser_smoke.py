@@ -34,7 +34,9 @@ with sync_playwright() as p:
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto(base)
+    landing_response = page.goto(base)
+    assert landing_response.headers.get('x-frame-options') == 'DENY'
+    assert landing_response.headers.get('x-content-type-options') == 'nosniff'
     page.wait_for_load_state('networkidle')
     expect(page.get_by_role('heading', level=1)).to_have_text('When production breaks, keep the response moving.')
     expect(page.get_by_role('button', name='Explore demo', exact=True)).to_be_enabled()
@@ -50,12 +52,15 @@ with sync_playwright() as p:
     assert page.get_by_role('main').count() == 1
     cookie = next(item for item in context.cookies() if 'incident-session' in item['name'])
     assert cookie['httpOnly'] and cookie['sameSite'] == 'Strict'
+    if cookie['name'].startswith('__Host-'):
+        assert cookie['secure'] and cookie['path'] == '/'
     assert 'incident-session' not in page.evaluate('document.cookie')
     assert page.evaluate('localStorage.getItem("incident-auth-session")') is None
     session = page.request.get(base + '/api/v1/auth/session').json()
     assert session['isDemo'] and session['user']['role'] == 'VIEWER' and 'token' not in session
     assert page.request.post(base + '/api/v1/incidents', headers={'Origin': base}, data={'title': 'Must not be created'}).status == 403
     assert page.request.post(base + '/api/v1/auth/demo', headers={'Origin': 'https://untrusted.example'}).status == 403
+    assert page.request.post(base + '/api/v1/auth/demo').status == 403
     page.screenshot(path=str(artifacts / 'dashboard.png'), full_page=True)
 
     page.get_by_role('link', name='Follow the response', exact=True).click()

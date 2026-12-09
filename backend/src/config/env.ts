@@ -58,6 +58,9 @@ if (parsed.data.NODE_ENV === "production") {
   if (!parsed.data.API_PROXY_SECRET || parsed.data.API_PROXY_SECRET.length < 32) {
     throw new Error("API_PROXY_SECRET must contain at least 32 characters in production");
   }
+  if (parsed.data.API_PROXY_SECRET.startsWith("replace-with-") || parsed.data.METRICS_TOKEN?.startsWith("replace-with-")) {
+    throw new Error("Replace example secrets before running production services");
+  }
   if (!parsed.data.CORS_ORIGINS?.trim()) {
     throw new Error("CORS_ORIGINS must be configured in production");
   }

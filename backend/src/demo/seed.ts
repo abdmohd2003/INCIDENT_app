@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import bcrypt from "bcrypt";
 import type { PrismaClient, IncidentStatus, IncidentSeverity } from "@prisma/client";
 import { DEMO_VIEWER_ID, DEMO_INCIDENT_ID } from "./constants.js";
+import { assertDemoDataset } from "./dataset.js";
 
 const id = (number: number) => `c${String(number).padStart(24, "0")}`;
 export async function seedDemo(db: PrismaClient, now = new Date()) {
+  await assertDemoDataset(db);
   const at = (minutesAgo: number) => new Date(now.getTime() - minutesAgo * 60_000);
   const users = [
     { id: DEMO_VIEWER_ID, name: "Demo visitor", email: "visitor@signal.example", role: "VIEWER" as const },

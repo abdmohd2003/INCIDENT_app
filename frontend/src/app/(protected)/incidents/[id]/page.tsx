@@ -346,7 +346,7 @@ export default function IncidentDetailsPage() {
                     className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm disabled:opacity-50"
                   >
                     {!incident.assignedToId && <option value="" disabled>Select a user</option>}
-                    {usersData?.users.map((user) => (
+                    {usersData?.users.filter((user) => user.role !== "VIEWER").map((user) => (
                       <option key={user.id} value={user.id}>{user.name} ({user.email})</option>
                     ))}
                   </select>

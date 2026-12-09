@@ -135,6 +135,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      demo-seed:
+        condition: service_completed_successfully
       worker:
         condition: service_healthy
     healthcheck:
@@ -184,6 +186,25 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+
+  demo-seed:
+    build:
+      context: ./backend
+      target: build
+    restart: "no"
+    command:
+      - bun
+      - -e
+      - >-
+        if (process.env.DEMO_MODE !== "true") { console.log("Demo seed skipped"); process.exit(0); }
+        await import("./prisma/seed.ts");
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-incident}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:

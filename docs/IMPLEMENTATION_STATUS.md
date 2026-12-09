@@ -24,8 +24,14 @@ Validation: the optimized production build passed a real Chromium journey at des
 
 ## Phase 4: release preparation
 
-Pending: production deployment configuration, container smoke tests, hosting instructions, project case study, final verification, and pushes.
+Implemented: standalone non-root frontend image, production Compose overlay, explicit migration/fictional seed ordering, dedicated-dataset protection, Redis no-eviction policy, bounded logs and database operations, optional Caddy HTTPS ingress, credential scrubbing, a shutdown deadline, and a CI job that boots the complete production stack and exercises it in Chromium. README, architecture, deployment/rollback/backup instructions, and screenshots describe the actual application and its limits.
+
+Local production containers and browser checks passed. A backup was restored into a separate verification database and record counts matched the fictional workspace. Caddy configuration validation passed without network/certificate issuance. See [release verification](VALIDATION.md). The final remote workflow is checked after pushing this phase.
+
+Public hosting has not been performed: a host/account, owned domain/DNS, independent production secrets, and external monitoring/backup configuration are still required. No cloud resources were created or billed.
 
 ## Phase 5: optional portfolio depth
 
-Deferred until the read-only demo is ready: isolated writable sandboxes, transactional notification outbox, post-incident reviews, and external integrations. These are separate additions, not claims about the initial release.
+The first correctness addition is implemented: conditional status/reopen writes and eligible-assignee checks, verified through a real responder workflow and competing-request test. The final backend suite has twelve tests and 66 assertions.
+
+Optional further additions remain deferred: isolated writable sandboxes, a transactional notification outbox, post-incident reviews, and external integrations. These are separate additions, not claims about the initial public read-only release.

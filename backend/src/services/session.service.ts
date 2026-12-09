@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { HttpError } from "../lib/http-error.js";
 import { rateLimitRedis, redisPrefix } from "../lib/redis.js";
 import { DEMO_VIEWER_ID } from "../demo/constants.js";
+import { assertDemoDataset } from "../demo/dataset.js";
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const userSelect = { id: true, name: true, email: true, role: true } as const;
@@ -32,6 +33,7 @@ export async function findSession(token: unknown) {
   if (env.DEMO_MODE && (!session.isDemo || session.userId !== DEMO_VIEWER_ID || session.user.role !== "VIEWER")) {
     throw new HttpError(401, "INVALID_SESSION", "Enter the public demo to continue.");
   }
+  if (env.DEMO_MODE) await assertDemoDataset(prisma);
   return session;
 }
 
@@ -52,5 +54,6 @@ export async function consumeRealtimeTicket(ticket: unknown) {
   if (env.DEMO_MODE && (!session.isDemo || session.userId !== DEMO_VIEWER_ID || session.user.role !== "VIEWER")) {
     throw new Error("Demo session required");
   }
+  if (env.DEMO_MODE) await assertDemoDataset(prisma);
   return session;
 }

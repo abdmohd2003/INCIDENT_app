@@ -1,0 +1,32 @@
+# Optional public HTTPS ingress; combine with the base and production files.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_HOST: ${APP_HOST:?Set the frontend hostname, without a scheme}
+      API_HOST: ${API_HOST:?Set the socket hostname, without a scheme}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  frontend:
+    environment:
+      TRUST_FRONTEND_PROXY: "true"
+
+  api:
+    environment:
+      TRUST_PROXY: 1
+
+volumes:
+  caddy-data:
+  caddy-config:

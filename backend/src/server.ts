@@ -23,6 +23,13 @@ const shutdown = async (signal: string) => {
   if (shuttingDown) return;
   shuttingDown = true;
   logger.info({ signal }, "API shutdown started");
+  const deadline = setTimeout(() => {
+    logger.error("API shutdown exceeded its deadline");
+    server.closeAllConnections();
+    process.exit(1);
+  }, 10_000);
+  deadline.unref();
+  server.closeIdleConnections();
 
   try {
     await closeSocket();
@@ -35,6 +42,7 @@ const shutdown = async (signal: string) => {
     await rateLimitRedis.quit();
     await prisma.$disconnect();
     logger.info("API shutdown complete");
+    clearTimeout(deadline);
     process.exit(0);
   } catch (error) {
     logger.fatal({ err: error }, "API shutdown failed");
