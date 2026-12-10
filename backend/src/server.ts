@@ -7,7 +7,7 @@ import app from "./app.js";
 import { closeSocket, initializeSocket } from "./realtime/socket.js";
 import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
-import { rateLimitRedis } from "./lib/redis.js";
+import { closeRateLimitRedis } from "./lib/redis.js";
 import { notificationQueue } from "./queues/notification.queue.js";
 
 const server = createServer(app);
@@ -56,7 +56,7 @@ const shutdown = async (signal: string) => {
       });
     }
     await notificationQueue.close();
-    await rateLimitRedis.quit();
+    await closeRateLimitRedis();
     await prisma.$disconnect();
     logger.info("API shutdown complete");
     clearTimeout(deadline);

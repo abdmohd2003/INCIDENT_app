@@ -41,6 +41,8 @@ integration("SIGTERM exits cleanly with an idle HTTP keepalive connection", asyn
     const code = await child.exited;
     clearTimeout(timeout);
     const logs = await new Response(child.stdout).text();
+    const errors = await new Response(child.stderr).text();
+    if (code !== 0) throw new Error(`API exited with ${code}\n${logs}\n${errors}`);
     expect(code).toBe(0);
     expect(logs).toContain("API shutdown complete");
     expect(logs).not.toContain("shutdown exceeded");
