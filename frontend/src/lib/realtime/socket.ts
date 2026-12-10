@@ -1,45 +1,30 @@
 "use client";
-
 import { io, type Socket } from "socket.io-client";
-
+import { apiClient } from "@/lib/api/client";
 let socket: Socket | null = null;
-let currentToken: string | null = null;
-
-const getSocketUrl = () => {
-  const apiUrl =
-    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api/v1";
-
-  try {
-    return new URL(apiUrl).origin;
-  } catch {
-    throw new Error("NEXT_PUBLIC_API_URL must be an absolute URL");
-  }
-};
-
-export const getSocket = (token: string) => {
+type ConnectionState = "connecting" | "connected" | "offline";
+let connectionState: ConnectionState = "connecting";
+const listeners = new Set<() => void>();
+const setConnectionState = (state: ConnectionState) => { connectionState = state; for (const listener of listeners) listener(); };
+export const getConnectionStatus = () => connectionState;
+export const subscribeConnection = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+export function getSocket() {
   if (!socket) {
-    socket = io(getSocketUrl(), {
-      autoConnect: false,
-      transports: ["websocket"],
-      auth: { token },
+    const url = process.env.NEXT_PUBLIC_SOCKET_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+    const origin = new URL(url, window.location.origin).origin;
+    socket = io(origin, {
+      autoConnect: false, transports: ["websocket"],
+      auth: (callback) => {
+        apiClient<{ ticket: string }>("/auth/realtime-ticket", { method: "POST" })
+          .then(({ ticket }) => callback({ ticket }))
+          .catch(() => callback({ ticket: "" }));
+      },
     });
-  } else if (currentToken !== token) {
-    socket.auth = { token };
-    if (socket.connected) socket.disconnect();
+    socket.on("connect", () => setConnectionState("connected"));
+    socket.on("disconnect", () => setConnectionState("offline"));
+    socket.on("connect_error", () => setConnectionState("offline"));
   }
-
-  currentToken = token;
   return socket;
-};
-
-export const connectSocket = (token: string) => {
-  const currentSocket = getSocket(token);
-  if (!currentSocket.connected) currentSocket.connect();
-  return currentSocket;
-};
-
-export const disconnectSocket = () => {
-  socket?.disconnect();
-  socket = null;
-  currentToken = null;
-};
+}
+export const connectSocket = () => { const current = getSocket(); if (!current.connected) { setConnectionState("connecting"); current.connect(); } return current; };
+export const disconnectSocket = () => { socket?.disconnect(); socket = null; setConnectionState("offline"); };

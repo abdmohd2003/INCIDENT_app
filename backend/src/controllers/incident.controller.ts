@@ -5,6 +5,7 @@ import {
     getIncidentById,
     updateIncident,
     transitionIncidentStatus,
+    reopenIncident,
     assignIncident
 
 } from "../services/incident.service.js";
@@ -130,4 +131,17 @@ export const assignIncedentController = async(
     } catch (error){
         next(error);
     }
+};
+
+export const reopenIncidentController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const incident = await reopenIncident(String(req.params.id), req.user!.id);
+    return res.status(200).json({ message: "Incident reopened successfully", incident });
+  } catch (error) {
+    next(error);
+  }
 };

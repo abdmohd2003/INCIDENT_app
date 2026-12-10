@@ -1,126 +1,156 @@
-// import Image from "next/image";
-
-// export default function Home() {
-//   return (
-//     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-//       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-//         <Image
-//           className="dark:invert h-5 w-[100px]"
-//           src="/next.svg"
-//           alt="Next.js logo"
-//           width={100}
-//           height={20}
-//           priority
-//         />
-//         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-//           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-//             To get started, edit the{" "}
-//             <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-//               page.tsx
-//             </code>{" "}
-//             file.
-//           </h1>
-//           <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-//             Looking for a starting point or more instructions? Head over to{" "}
-//             <a
-//               href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//               className="font-medium text-zinc-950 dark:text-zinc-50"
-//             >
-//               Templates
-//             </a>{" "}
-//             or the{" "}
-//             <a
-//               href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//               className="font-medium text-zinc-950 dark:text-zinc-50"
-//             >
-//               Learning
-//             </a>{" "}
-//             center.
-//           </p>
-//         </div>
-//         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-//           <a
-//             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-//             href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             <Image
-//               className="dark:invert h-[14px] w-4"
-//               src="/vercel.svg"
-//               alt="Vercel logomark"
-//               width={16}
-//               height={14}
-//             />
-//             Deploy Now
-//           </a>
-//           <a
-//             className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-//             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             Documentation
-//           </a>
-//         </div>
-//       </main>
-//     </div>
-//   );
-// }
-//=======================
-// import { SeverityBadge } from "@/components/incidents/severity-badge";
-// import { StatusBadge } from "@/components/incidents/status-badge";
-// import { StatusStepper } from "@/components/incidents/status-stepper";
-
-// export default function Home() {
-//   return (
-//     <main className="min-h-screen space-y-8 p-8">
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Severity</h2>
-
-//         <div className="flex flex-wrap gap-2">
-//           <SeverityBadge severity="SEV1" />
-//           <SeverityBadge severity="SEV2" />
-//           <SeverityBadge severity="SEV3" />
-//           <SeverityBadge severity="SEV4" />
-//         </div>
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Status</h2>
-
-//         <div className="flex flex-wrap gap-2">
-//           <StatusBadge status="OPEN" />
-//           <StatusBadge status="INVESTIGATING" />
-//           <StatusBadge status="MITIGATING" />
-//           <StatusBadge status="RESOLVING" />
-//           <StatusBadge status="RESOLVED" />
-//         </div>
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Status Stepper</h2>
-
-//         <StatusStepper currentStatus="MITIGATING" />
-//       </section>
-
-//       <section>
-//         <h2 className="mb-3 text-lg font-semibold">Keyboard Focus Test</h2>
-
-//         <button
-//           type="button"
-//           className="rounded-md bg-primary px-4 py-2 text-primary-foreground"
-//         >
-//           Test Button
-//         </button>
-//       </section>
-//     </main>
-//   );
-// }
-
-//=======================
-import { redirect } from "next/navigation";
-
+import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  GitBranch,
+  Radio,
+  LockKeyhole,
+} from "lucide-react";
+import { Brand } from "@/components/brand";
+import { DemoEntryButton } from "@/components/demo/entry-button";
+import { ResponsePreview } from "@/components/demo/response-preview";
+import { SOURCE_URL } from "@/lib/project";
+import styles from "./page.module.css";
 export default function Home() {
-  redirect("/dashboard");
+  return (
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <header className={styles.nav}>
+          <Link href="/" aria-label="Tracelorn home">
+            <Brand />
+          </Link>
+          <nav aria-label="Project navigation" className={styles.links}>
+            <Link href="/about">
+              The build <ArrowUpRight size={14} />
+            </Link>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+              Source code <ArrowUpRight size={14} />
+            </a>
+          </nav>
+        </header>
+        <main>
+          <section className={styles.hero} aria-labelledby="hero-title">
+            <div className={styles.intro}>
+              <h1 id="hero-title">
+                Incident response.
+                <br />
+                From outage
+                <br />
+                to <span>resolved.</span>
+              </h1>
+              <p>
+                When a service goes down, the response shouldn’t get lost. Bring
+                the issue, the people, and every decision into one shared
+                workspace.
+              </p>
+              <div className={styles.actions}>
+                <DemoEntryButton className={styles.entry} />
+                <a href="#walkthrough" className={styles.secondary}>
+                  See how it works <ArrowDown size={16} />
+                </a>
+              </div>
+              <p className={styles.caption}>
+                <Check size={15} /> No signup · Read-only demo · Fictional data
+              </p>
+            </div>
+            <ResponsePreview />
+          </section>
+          <section
+            id="walkthrough"
+            className={styles.notes}
+            aria-labelledby="engineering-title"
+          >
+            <div className={styles.sectionHeading}>
+              <h2 id="engineering-title">A response you can follow</h2>
+              <p>
+                New to incident management? An incident is a service problem
+                that needs a coordinated response. Start with one checkout
+                outage and follow the team through recovery.
+              </p>
+            </div>
+            <ol className={styles.workflow}>
+              <li>
+                <span>1</span>
+                <div>
+                  <h3>Understand the impact</h3>
+                  <p>
+                    See what broke, how serious it is, and who is leading the
+                    response.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <h3>Follow the investigation</h3>
+                  <p>
+                    Read responder notes and watch the status progress as the
+                    team works.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>3</span>
+                <div>
+                  <h3>Review the recovery</h3>
+                  <p>
+                    Trace each change in the timeline, with the person and time
+                    attached.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section className={styles.build} aria-labelledby="build-title">
+            <div>
+              <h2 id="build-title">The implementation behind the response</h2>
+              <Link className={styles.textLink} href="/about">
+                Read the engineering case study <ArrowUpRight size={16} />
+              </Link>
+              <div className={styles.actions}>
+                <DemoEntryButton
+                  className={styles.entry}
+                  label="Open the workspace"
+                />
+              </div>
+            </div>
+            <dl className={styles.decisions}>
+              <div>
+                <dt>
+                  <Radio size={18} /> Realtime updates
+                </dt>
+                <dd>
+                  Connected browsers refresh as the response changes.
+                  Reconnecting fetches current data again.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <GitBranch size={18} /> Auditable changes
+                </dt>
+                <dd>
+                  Incident changes and timeline entries are saved together in
+                  one database transaction.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <LockKeyhole size={18} /> Enforced permissions
+                </dt>
+                <dd>
+                  The API controls access. Demo visitors explore as viewers,
+                  with private notification read states.
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </main>
+        <footer className={styles.footer}>
+          <p>Designed and built by Abdullah Mohammed</p>
+          <span>Tracelorn · Incident response workspace</span>
+        </footer>
+      </div>
+    </div>
+  );
 }

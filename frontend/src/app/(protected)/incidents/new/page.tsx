@@ -34,7 +34,7 @@ export default function NewIncidentPage() {
 
   if (!canWrite) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="workspace-page">
         <p role="alert" className="text-sm text-destructive">
           You do not have permission to create incidents.
         </p>
@@ -75,7 +75,7 @@ export default function NewIncidentPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="workspace-page">
       <Button
         variant="ghost"
         onClick={() => router.push("/incidents")}
@@ -88,7 +88,7 @@ export default function NewIncidentPage() {
       <div className="max-w-2xl">
         <div className="mb-6">
           <p className="micro-label text-muted-foreground">
-            Incident Management
+            Tracelorn
           </p>
 
           <h1 className="mt-2 text-2xl font-semibold">

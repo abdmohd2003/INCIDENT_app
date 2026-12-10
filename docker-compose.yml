@@ -53,7 +53,8 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-incident}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?Set API_PROXY_SECRET in .env}
+      DEMO_MODE: ${DEMO_MODE:-true}
       REDIS_URL: redis://redis:6379
       REDIS_PREFIX: ${REDIS_PREFIX:-incident}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
@@ -97,7 +98,10 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-incident}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?Set API_PROXY_SECRET in .env}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
       REDIS_URL: redis://redis:6379
       REDIS_PREFIX: ${REDIS_PREFIX:-incident}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
@@ -131,6 +135,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      demo-seed:
+        condition: service_completed_successfully
       worker:
         condition: service_healthy
     healthcheck:
@@ -150,15 +156,18 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000/api/v1}
-        NEXT_PUBLIC_REALTIME_ENABLED: ${NEXT_PUBLIC_REALTIME_ENABLED:-true}
+      target: development
     restart: unless-stopped
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 3001
       HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000/api/v1}
+      NEXT_PUBLIC_REALTIME_ENABLED: ${NEXT_PUBLIC_REALTIME_ENABLED:-true}
       API_INTERNAL_URL: http://api:3000/api/v1
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?Set API_PROXY_SECRET in .env}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3001}
+      NEXT_PUBLIC_SOCKET_URL: ${NEXT_PUBLIC_SOCKET_URL:-http://localhost:3000}
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3001}:3001"
     depends_on:
@@ -177,6 +186,25 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+
+  demo-seed:
+    build:
+      context: ./backend
+      target: build
+    restart: "no"
+    command:
+      - bun
+      - -e
+      - >-
+        if (process.env.DEMO_MODE !== "true") { console.log("Demo seed skipped"); process.exit(0); }
+        await import("./prisma/seed.ts");
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-incident}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   postgres-data:

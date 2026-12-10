@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useEffect } from "react";
+import { useAuthConfig } from "@/lib/auth/use-auth-config";
+import { DemoAccessScreen } from "@/components/demo/access-screen";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -18,6 +21,8 @@ import {
 export default function RegisterPage() {
   const router = useRouter();
   const { register: createAccount, isAuthenticated, isLoading } = useAuth();
+  const authConfig = useAuthConfig();
+  useEffect(() => { if (!isLoading && isAuthenticated) router.replace("/dashboard"); }, [isLoading, isAuthenticated, router]);
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -38,13 +43,16 @@ export default function RegisterPage() {
     }
   });
 
-  if (isLoading || isAuthenticated) {
+  if (isLoading || isAuthenticated || authConfig.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="size-5 animate-spin text-violet-500" />
+        <Loader2 className="size-5 animate-spin text-primary" />
       </div>
     );
   }
+
+  if (authConfig.data?.demoEnabled) return <DemoAccessScreen />;
+  if (!authConfig.data?.registrationEnabled) return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6"><h1 className="text-2xl font-semibold">Registration is closed</h1><p className="mt-4 text-sm text-muted-foreground">Sign in with an existing workspace account.</p><Link href="/login" className="mt-6 text-primary underline">Go to sign in</Link></main>;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
@@ -56,7 +64,7 @@ export default function RegisterPage() {
       <section className="relative w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
-            <ShieldAlert className="size-5 text-violet-500" />
+            <ShieldAlert className="size-5 text-primary" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Create your account</h1>
           <p className="mt-2 text-sm text-muted-foreground">Join the incident response workspace.</p>
@@ -108,7 +116,7 @@ export default function RegisterPage() {
               />
             </FormField>
 
-            <Button type="submit" className="h-10 w-full bg-violet-600 text-white hover:bg-violet-500" disabled={form.formState.isSubmitting}>
+            <Button type="submit" className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
               {form.formState.isSubmitting ? "Creating account..." : "Create account"}
             </Button>
@@ -117,7 +125,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already registered?{" "}
-          <Link href="/login" className="font-medium text-violet-400 hover:text-violet-300">
+          <Link href="/login" className="font-medium text-primary hover:underline">
             Sign in
           </Link>
         </p>

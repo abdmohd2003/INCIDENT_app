@@ -1,0 +1,117 @@
+name: Verify application
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: incident_test
+          POSTGRES_USER: incident
+          POSTGRES_PASSWORD: incident-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U incident -d incident_test"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://incident:incident-test@localhost:5432/incident_test
+      NODE_ENV: test
+      DEMO_MODE: "true"
+      REDIS_URL: redis://localhost:6379
+      REDIS_PREFIX: incident_test_ci
+      LOG_LEVEL: silent
+      RUN_INTEGRATION_TESTS: "true"
+      NOTIFICATION_EMAIL_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma generate
+      - run: bunx prisma migrate deploy
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+      - run: bun audit --audit-level=high
+
+  production-smoke:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: incident_ci
+      POSTGRES_DB: incident_demo
+      POSTGRES_USER: incident
+      POSTGRES_PASSWORD: ci-only-database-password
+      API_PROXY_SECRET: ci-only-proxy-secret-at-least-32-characters
+      METRICS_TOKEN: ci-only-metrics-token-at-least-24-characters
+      DEMO_MODE: "true"
+      CORS_ORIGINS: http://localhost:3001
+      APP_ORIGIN: http://localhost:3001
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
+      NOTIFICATION_EMAIL_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements-browser.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Validate HTTPS ingress without certificate issuance
+        run: docker run --rm --network none -e APP_HOST=demo.example.com -e API_HOST=socket-demo.example.com -v "$PWD/docker/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - run: docker compose -f docker-compose.yml -f docker-compose.production.yml up --build -d --wait --wait-timeout 180
+      - run: python scripts/browser_smoke.py --artifacts /tmp/browser-artifacts
+      - name: Show service state on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.production.yml ps -a
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: browser-screenshots
+          path: /tmp/browser-artifacts
+      - name: Stop disposable CI services
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.production.yml down --volumes
+
+  frontend:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun test tests
+      - run: bun run lint --max-warnings=0
+      - run: bun run build
+      - run: bun audit --audit-level=high

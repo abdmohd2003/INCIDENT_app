@@ -7,13 +7,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
+import { safeRedirect } from "@/lib/auth/session";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useAuthConfig } from "@/lib/auth/use-auth-config";
+import { DemoAccessScreen } from "@/components/demo/access-screen";
 
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const { login, isAuthenticated, isLoading } = useAuth();
+  const authConfig = useAuthConfig();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +29,7 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/dashboard";
+      const redirect = safeRedirect(searchParams.get("redirect"));
 
       router.replace(redirect);
     }
@@ -56,7 +60,7 @@ function LoginPageContent() {
 
       toast.success("Welcome back");
 
-      const redirect = searchParams.get("redirect") || "/dashboard";
+      const redirect = safeRedirect(searchParams.get("redirect"));
 
       router.replace(redirect);
     } catch (error) {
@@ -71,13 +75,15 @@ function LoginPageContent() {
     }
   }
 
-  if (isLoading || isAuthenticated) {
+  if (isLoading || isAuthenticated || authConfig.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
       </div>
     );
   }
+
+  if (authConfig.data?.demoEnabled) return <DemoAccessScreen destination={safeRedirect(searchParams.get("redirect"))} />;
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
@@ -89,11 +95,11 @@ function LoginPageContent() {
       <section className="relative w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
-            <ShieldAlert className="h-5 w-5 text-violet-500" />
+            <ShieldAlert className="h-5 w-5 text-primary" />
           </div>
 
           <h1 className="text-xl font-semibold tracking-tight">
-            Incident Management
+            Tracelorn
           </h1>
 
           <p className="mt-2 text-sm text-muted-foreground">
@@ -123,7 +129,7 @@ function LoginPageContent() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 disabled={isSubmitting}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
 
@@ -147,7 +153,7 @@ function LoginPageContent() {
                     setPassword(event.target.value)
                   }
                   disabled={isSubmitting}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 pr-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 pr-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
                 />
 
                 <button
@@ -161,7 +167,7 @@ function LoginPageContent() {
                     setShowPassword((current) => !current)
                   }
                   disabled={isSubmitting}
-                  className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 disabled:opacity-50"
+                  className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -184,7 +190,7 @@ function LoginPageContent() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-violet-600 px-4 text-sm font-medium text-white transition hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting && (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -199,12 +205,12 @@ function LoginPageContent() {
           Secure access to incident response operations.
         </p>
 
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        {authConfig.data?.registrationEnabled && <p className="mt-4 text-center text-sm text-muted-foreground">
           New to the workspace?{" "}
-          <Link href="/register" className="font-medium text-violet-400 hover:text-violet-300">
+          <Link href="/register" className="font-medium text-primary hover:underline">
             Create an account
           </Link>
-        </p>
+        </p>}
       </section>
     </main>
   );
@@ -215,7 +221,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-background">
-          <Loader2 className="size-5 animate-spin text-violet-500" />
+          <Loader2 className="size-5 animate-spin text-primary" />
         </div>
       }
     >

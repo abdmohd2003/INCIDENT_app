@@ -1,11 +1,11 @@
 import { Router } from "express";
+import { z } from "zod";
 import { authenticate } from "../middleware/auth.middleware.js";
-import { getNotificationsController } from "../controllers/notification.controller.js";
-
+import { validateParams, validateQuery } from "../middleware/validate.middleware.js";
+import { incidentIdParamsSchema } from "../validation/incident.validation.js";
+import { getNotificationsController, markNotificationRead } from "../controllers/notification.controller.js";
 const router = Router();
-
 router.use(authenticate);
-
-router.get("/", getNotificationsController);
-
+router.get("/", validateQuery(z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(20) })), getNotificationsController);
+router.patch("/:id/read", validateParams(incidentIdParamsSchema), markNotificationRead);
 export default router;

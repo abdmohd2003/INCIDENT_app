@@ -22,7 +22,8 @@ import {
   getIncidentByIdController,
   getIncidentsController,
   updateIncidentController,
-  assignIncedentController
+  assignIncedentController,
+  reopenIncidentController,
 } from "../controllers/incident.controller.js";
 
 const router = Router();
@@ -45,6 +46,12 @@ router.put(
   validateParams(incidentIdParamsSchema),
   validateBody(updateIncidentBodySchema),
   updateIncidentController,
+);
+router.post(
+  "/:id/reopen",
+  authorize("ADMIN", "RESPONDER"),
+  validateParams(incidentIdParamsSchema),
+  reopenIncidentController,
 );
 router.patch(
   "/:id/status",

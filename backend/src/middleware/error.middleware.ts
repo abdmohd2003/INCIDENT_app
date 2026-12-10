@@ -23,6 +23,12 @@ export const errorHandler: ErrorRequestHandler = (
   let message = "Internal server error";
   let details: unknown;
 
+  if (error instanceof Error && "status" in error && error.status === 413) {
+    statusCode = 413;
+    code = "PAYLOAD_TOO_LARGE";
+    message = "Request body is too large";
+  }
+
   if (error instanceof HttpError) {
     statusCode = error.statusCode;
     code = error.code;

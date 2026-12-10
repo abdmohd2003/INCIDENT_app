@@ -6,7 +6,7 @@ import {
   NOTIFICATION_WORKER_HEALTH_KEY,
   type NotificationEmailJobData,
 } from "../queues/notification.types.js";
-import { rateLimitRedis, getRedisUrl, redisPrefix } from "../lib/redis.js";
+import { rateLimitRedis, closeRateLimitRedis, getRedisUrl, redisPrefix } from "../lib/redis.js";
 import { logger } from "../lib/logger.js";
 import {
   sendEmail,
@@ -94,7 +94,7 @@ const shutdown = async (signal: string) => {
   } catch (error) {
     logger.error({ err: error }, "Could not clear worker heartbeat");
   }
-  await rateLimitRedis.quit();
+  await closeRateLimitRedis();
   logger.info("Notification worker shutdown complete");
   process.exit(0);
 };

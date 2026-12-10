@@ -1,74 +1,20 @@
-import {
-  clearStoredSession,
-  getStoredSession,
-} from "@/lib/auth/session";
-
-const API_BASE_URL =
-  typeof window === "undefined"
-    ? process.env.API_INTERNAL_URL ??
-      process.env.NEXT_PUBLIC_API_URL ??
-      "http://localhost:3000/api/v1"
-    : process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api/v1";
-
-type ApiRequestOptions = RequestInit & {
-  skipAuth?: boolean;
-};
-
-export async function apiClient<T>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<T> {
+type ApiRequestOptions = RequestInit & { skipAuth?: boolean };
+export async function apiClient<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const { skipAuth = false, ...requestOptions } = options;
-
   const headers = new Headers(requestOptions.headers);
-
-  if (!headers.has("Content-Type") && requestOptions.body) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  if (!skipAuth) {
-    const session = getStoredSession();
-
-    if (session?.token) {
-      headers.set("Authorization", `Bearer ${session.token}`);
-    }
-  }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...requestOptions,
-    headers,
-  });
-
-  if (response.status === 401) {
-    clearStoredSession();
-
-    if (typeof window !== "undefined") {
-      const currentPath =
-        window.location.pathname + window.location.search;
-
-      if (currentPath !== "/login") {
-        window.location.href = `/login?redirect=${encodeURIComponent(
-          currentPath,
-        )}`;
-      }
-    }
-
-    throw new Error("Unauthorized");
-  }
-
-  const data: unknown = await response.json().catch(() => null);
-
+  if (requestOptions.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, { ...requestOptions, headers, credentials: "same-origin", cache: "no-store" });
+  } catch { throw new Error("Unable to reach the server. Check your connection and try again."); }
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const message =
-      typeof data === "object" &&
-      data !== null &&
-      "message" in data &&
-      typeof data.message === "string"
-        ? data.message
-        : "Request failed";
-
-    throw new Error(message);
+    if (response.status === 401 && !skipAuth) window.dispatchEvent(new Event("incident:session-expired"));
+    const code = data?.error?.code;
+    if (code === "INVALID_CREDENTIALS") throw new Error("Invalid email or password. Check your details and try again.");
+    if (response.status === 429) throw new Error("Too many requests. Wait a minute and try again.");
+    if (response.status >= 500) throw new Error("The service is temporarily unavailable. Please try again shortly.");
+    throw new Error(data?.error?.message ?? data?.message ?? "Request failed. Please try again.");
   }
-
   return data as T;
 }

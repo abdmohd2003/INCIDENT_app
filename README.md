@@ -1,110 +1,123 @@
-# Incident Management Platform
+# Tracelorn
 
-The repository contains a Next.js frontend and a Bun/Express API. The API uses
-PostgreSQL through Prisma, Socket.IO for realtime updates, and Redis/BullMQ for
-notification jobs.
+[![Verify application](https://github.com/abdmohd2003/INCIDENT_app/actions/workflows/ci.yml/badge.svg?branch=codex%2Frecruiter-demo)](https://github.com/abdmohd2003/INCIDENT_app/actions/workflows/ci.yml)
 
-## Run the complete stack with Docker Compose
+A full-stack incident response workspace for tracking ownership, investigation, recovery, and the decisions made along the way.
 
-### Prerequisites
+The public demo uses fictional data and one-click VIEWER access. Visitors can explore the dashboard, search incidents, follow a resolved checkout outage, read comments and timeline events, inspect team roles, and manage their own notification read states. Incident data is read-only, registration is disabled, and demo mode cannot send email.
 
-- Docker Desktop (or Docker Engine) with the Compose plugin
-- Ports `3000`, `3001`, `5433`, and `6380` available on localhost
+![Incident workspace with a guided scenario and operational dashboard](docs/screenshots/dashboard.png)
 
-From the repository root:
+[Landing page](docs/screenshots/landing.png) · [Mobile view](docs/screenshots/mobile-landing.png) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Deployment guide](docs/DEPLOYMENT.md)
+
+## What is implemented
+
+- Incident creation, editing, assignment, forward status transitions, and audited reopening for authorized workspace users.
+- Comments and incident timeline entries written with their parent operation in database transactions.
+- Conditional status/reopen updates reject competing changes without duplicating audit events; assignment requires an eligible responder.
+- Search, filters, sorting, pagination, dashboard statistics, and a guided fictional response.
+- Socket.IO update signals, cache invalidation, reconnect refetching, and visible connection state.
+- Server-enforced ADMIN/RESPONDER/VIEWER permissions.
+- Opaque, revocable database sessions; HttpOnly browser cookies; same-origin mutation checks; single-use realtime tickets.
+- Paginated notifications with session-private read receipts and a team directory.
+- Optional BullMQ/SMTP assignment delivery, retries, worker heartbeat, health checks, redacted logs, Prometheus metrics, and optional Sentry.
+- Real database/WebSocket integration tests, a desktop/mobile browser journey, production containers, and GitHub CI.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser -->|same-origin HTTP, HttpOnly cookie| Next[Next.js interface and API proxy]
+    Next -->|server credential and session| API[Bun / Express]
+    API --> DB[(PostgreSQL)]
+    Browser -->|single-use ticket| Socket[Socket.IO on the API]
+    API --> Queue[(Redis / BullMQ)]
+    Queue --> Worker[Notification worker]
+    Worker -->|disabled in public demo| SMTP[SMTP]
+```
+
+The browser never receives the persistent API bearer credential. The Next.js proxy keeps it in an HttpOnly cookie and forwards it server-to-server. PostgreSQL stores only its hash. HTTP requests check current session expiry and user role; logout revokes the session and disconnects its sockets. Realtime tickets expire after 30 seconds and can be consumed once.
+
+Realtime events are invalidation hints: the API remains canonical, and reconnecting browsers refetch. Assignment email is currently best-effort after the database transaction; it does not yet have a transactional outbox. See [architecture decisions and limits](docs/ARCHITECTURE.md).
+
+## Run the complete demo locally
+
+Requires Docker Desktop/Engine with Compose. Use a separate Compose project so the fictional demo has its own volumes.
 
 ```sh
 cp .env.example .env
 ```
 
-Review `.env` before starting. The sample values are development placeholders:
-replace `JWT_SECRET` with a random value at least 32 characters long and
-`METRICS_TOKEN` with a random value at least 24 characters long. Keep the
-PostgreSQL password URL-safe (letters, numbers, and hyphens) because Compose
-uses it in Prisma's `DATABASE_URL`. Do not use these sample values in a
-production deployment.
+If `.env` already exists, preserve it and add the new settings manually. Set random values for `POSTGRES_PASSWORD`, `API_PROXY_SECRET` (32+ characters), and `METRICS_TOKEN` (24+ characters). `openssl rand -hex 32` can generate a suitable value; generate a different value for each secret. Keep the database password URL-safe. Example proxy/metrics placeholders are rejected by production services.
 
-Start the application:
+Keep `DEMO_MODE=true`, `REGISTRATION_ENABLED=false`, and `NOTIFICATION_EMAIL_ENABLED=false`. An older setup using `JWT_SECRET` must switch to `API_PROXY_SECRET`; old browser tokens are intentionally invalidated.
+
+Start the production images on localhost:
 
 ```sh
-docker compose up --build
+docker compose -p incident-demo -f docker-compose.yml -f docker-compose.production.yml up --build -d --wait
 ```
 
-Compose starts PostgreSQL and Redis, waits for their health checks, runs
-`prisma migrate deploy`, waits for the notification worker to report healthy,
-then starts the API and frontend. `migrate deploy` applies pending migrations
-without resetting or deleting existing database contents. PostgreSQL and Redis
-data are stored in named volumes and survive container restarts.
+Open [http://localhost:3001](http://localhost:3001) and choose **Explore demo**. No credentials are needed. The API is on [http://localhost:3000](http://localhost:3000), but application API routes require the internal proxy credential. Liveness and readiness are available at `/health/live` and `/health/ready`.
 
-Open:
+Startup waits for PostgreSQL and Redis, applies migrations without resetting the database, prepares the fictional fixtures, starts the worker/API, and then serves the frontend. Seeding refuses a database with unrelated users or incidents; it never clears an existing database to make room.
 
-- Frontend: <http://localhost:3001>
-- API liveness: <http://localhost:3000/health/live>
-- API readiness (database, Redis, queue, worker, and Socket.IO): <http://localhost:3000/health/ready>
-
-The browser uses `NEXT_PUBLIC_API_URL` (default `http://localhost:3000/api/v1`)
-for HTTP and Socket.IO. That value is baked into the frontend image at build
-time. Next.js server-side API calls use `API_INTERNAL_URL`, set inside Compose
-to `http://api:3000/api/v1`. If changing the browser API URL, update
-`NEXT_PUBLIC_API_URL` and `CORS_ORIGINS` in `.env`, then rebuild the frontend.
-
-### Operations
-
-Build and start detached:
+For the development frontend instead:
 
 ```sh
-docker compose up --build -d
+docker compose -p incident-demo up --build
 ```
 
-Show service state and health:
+Service state and logs:
 
 ```sh
-docker compose ps
+docker compose -p incident-demo ps -a
+docker compose -p incident-demo logs -f api worker frontend
 ```
 
-Follow all logs or a single service:
+Stop while preserving data:
 
 ```sh
-docker compose logs -f
-docker compose logs -f migrate api worker frontend
+docker compose -p incident-demo down
 ```
 
-Apply migrations explicitly (the normal `up` already runs this step):
+Database and Redis ports bind only to loopback. Do not delete volumes from a workspace whose data you need. If a previous project already occupies the default ports, change the host ports and matching public URLs in `.env` and rebuild.
+
+## Development without Docker
+
+Use Bun 1.3.14 (see `.bun-version`). See [backend setup](backend/README.md) for PostgreSQL, Redis, migrations, and demo seeding. Start the API/worker from `backend`, then run `bun install` and `bun run dev` in `frontend` using its environment example.
+
+The browser's HTTP calls always use `/api/v1` on the frontend. `API_INTERNAL_URL` and `API_PROXY_SECRET` are server-only. `NEXT_PUBLIC_SOCKET_URL` is a browser-visible build-time value. Production uses the standalone Next.js image; local development uses the normal Next.js dev server.
+
+## Verification
+
+Frontend:
 
 ```sh
-docker compose run --rm migrate
+cd frontend
+bun install --frozen-lockfile
+bun test tests
+bun run typecheck
+bun run lint --max-warnings=0
+bun run build
+bun audit --audit-level=high
 ```
 
-Stop containers while preserving database and Redis data:
+Backend integration tests require a disposable local database whose name ends with `_test`, `NODE_ENV=test`, `DEMO_MODE=true`, an `incident_test` Redis namespace, and `RUN_INTEGRATION_TESTS=true`. They refuse other database targets. See [backend verification commands](backend/README.md).
+
+The [browser smoke suite](scripts/browser_smoke.py) exercises one-click entry, session/CSRF boundaries, read-only permissions, realtime connection, guided response, private inbox state, reloads, search, logout, deep links, mobile navigation, and recovery pages:
 
 ```sh
-docker compose down
+python3 -m venv /tmp/incident-browser-venv
+/tmp/incident-browser-venv/bin/pip install -r scripts/requirements-browser.txt
+/tmp/incident-browser-venv/bin/python -m playwright install chromium
+/tmp/incident-browser-venv/bin/python scripts/browser_smoke.py --base-url http://localhost:3001
 ```
 
-Do not add `--volumes`/`-v` to `docker compose down` unless you intentionally
-want to delete the persisted database and Redis data.
+Run it only against a dedicated fictional demo. CI also runs this journey against the complete production Docker stack.
 
-### Troubleshooting
+## Public hosting
 
-- Inspect startup order and service health with `docker compose ps`.
-- Check the first failing service with `docker compose logs --tail=200 migrate`
-  (or substitute `postgres`, `redis`, `worker`, `api`, or `frontend`).
-- If migration fails, resolve the reported connection or migration issue; do
-  not reset the database. Re-run `docker compose run --rm migrate`, then
-  `docker compose up -d`.
-- If API readiness is unhealthy, inspect API and worker logs. The API readiness
-  check requires PostgreSQL, Redis, the BullMQ queue, Socket.IO initialization,
-  and a recent worker heartbeat.
-- If the frontend loads but API requests fail, verify `API_PORT`,
-  `FRONTEND_PORT`, `NEXT_PUBLIC_API_URL`, and `CORS_ORIGINS` in `.env`, then
-  rebuild with `docker compose up --build`.
-- If ports conflict, change their host-port values in `.env`; container ports
-  remain unchanged.
-- If startup reports missing required secrets, ensure `.env` exists and has
-  non-placeholder values of the required minimum lengths.
+The repository contains a production Compose overlay and an optional Caddy HTTPS ingress. Public release needs a host, domain/DNS, independent secrets, durable storage, backups, and monitoring. No public deployment URL is claimed until that release is actually performed. Follow [the deployment guide](docs/DEPLOYMENT.md).
 
-## Run without Docker
-
-See [backend/README.md](./backend/README.md) for local API, PostgreSQL, Redis,
-and worker setup. The frontend package's existing scripts are in
-[frontend/package.json](./frontend/package.json).
+Current boundaries: a single shared fictional workspace, one API instance, no tenant isolation or paging service, and no exactly-once email guarantee. Optional writable sandboxes, an outbox, and post-incident reviews are future work in [the roadmap](docs/RECRUITER_DEMO_PLAN.md).

@@ -184,6 +184,10 @@ export const getIncidentById = async (id: string) => {
     where: {
       id,
     },
+    include: {
+      assignedTo: { select: { id: true, name: true, email: true, role: true } },
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
   });
 };
 
@@ -255,15 +259,19 @@ export const transitionIncidentStatus = async (
       : null;
 
   const updatedIncident = await prisma.$transaction(async (tx) => {
-    const updatedIncident = await tx.incident.update({
+    const changed = await tx.incident.updateMany({
       where: {
         id: incidentId,
+        status: incident.status,
       },
       data: {
         status: newStatus,
         resolvedAt,
       },
     });
+
+    if (changed.count !== 1) throw new HttpError(409, "INCIDENT_CHANGED", "The incident changed during this action. Refresh and try again.");
+    const updatedIncident = await tx.incident.findUniqueOrThrow({ where: { id: incidentId } });
 
     await tx.incidentEvent.create({
       data: {
@@ -293,6 +301,41 @@ export const transitionIncidentStatus = async (
   return updatedIncident;
 };
 
+
+// Reopening is intentionally separate from ordinary forward workflow transitions.
+// Only RESOLVED incidents can be reopened, and every reopen is audited.
+export const reopenIncident = async (incidentId: string, userId: string) => {
+  const incident = await prisma.incident.findUnique({ where: { id: incidentId } });
+
+  if (!incident) {
+    throw new HttpError(404, "INCIDENT_NOT_FOUND", "Incident not found");
+  }
+  if (incident.status !== "RESOLVED") {
+    throw new HttpError(409, "INCIDENT_NOT_RESOLVED", "Only resolved incidents can be reopened");
+  }
+
+  const updatedIncident = await prisma.$transaction(async (tx) => {
+    const changed = await tx.incident.updateMany({
+      where: { id: incidentId, status: "RESOLVED" },
+      data: { status: "OPEN", resolvedAt: null },
+    });
+    if (changed.count !== 1) throw new HttpError(409, "INCIDENT_CHANGED", "The incident was already changed. Refresh and try again.");
+    const updated = await tx.incident.findUniqueOrThrow({ where: { id: incidentId } });
+    await tx.incidentEvent.create({
+      data: {
+        type: "STATUS_CHANGED",
+        message: "Incident reopened: status changed from RESOLVED to OPEN",
+        incidentId,
+        userId,
+      },
+    });
+    return updated;
+  });
+
+  publishIncidentStatusChanged({ incidentId, incident: updatedIncident, userId, status: "OPEN" });
+  return updatedIncident;
+};
+
 // ASSIGN INCIDENT
 export const assignIncident = async (
   incidentId: string,
@@ -318,6 +361,8 @@ export const assignIncident = async (
   if (!user) {
     throw new HttpError(404, "USER_NOT_FOUND", "User not found");
   }
+
+  if (user.role === "VIEWER") throw new HttpError(409, "INVALID_ASSIGNEE", "Assign incidents to an admin or responder who can act on them.");
 
   const result = await prisma.$transaction(async (tx) => {
     const updatedIncident = await tx.incident.update({

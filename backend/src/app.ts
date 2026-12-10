@@ -14,6 +14,8 @@ import authRoutes from "./routes/auth.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 import { HttpError } from "./lib/http-error.js";
+import { protectDemo } from "./middleware/demo.middleware.js";
+import { requireProxy } from "./middleware/proxy.middleware.js";
 
 const app = express();
 
@@ -47,7 +49,8 @@ app.get("/health/live", live);
 app.get("/health/ready", ready);
 app.get("/metrics", metricsAuth, metrics);
 
-app.use("/api/v1", apiRateLimit);
+app.use("/api/v1", requireProxy, apiRateLimit);
+app.use("/api/v1", protectDemo);
 app.use("/api/v1/incidents", incidentRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);

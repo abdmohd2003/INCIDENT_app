@@ -10,6 +10,8 @@ export const logger = pino({
       "req.headers.cookie",
       "headers.authorization",
       "headers.cookie",
+      "req.headers.x-proxy-secret",
+      "headers.x-proxy-secret",
       "password",
       "passwordHash",
       "token",

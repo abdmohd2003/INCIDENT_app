@@ -13,16 +13,16 @@ import {
   type IncidentRealtimePayload,
 } from "./event";
 
-export const useRealtimeIncidents = (token: string | null) => {
+export const useRealtimeIncidents = (userId: string | null) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!token || process.env.NEXT_PUBLIC_REALTIME_ENABLED === "false") {
+    if (!userId || process.env.NEXT_PUBLIC_REALTIME_ENABLED === "false") {
       disconnectSocket();
       return;
     }
 
-    const socket = getSocket(token);
+    const socket = getSocket();
     let hasConnected = false;
 
     const invalidateIncidentList = () => {
@@ -46,7 +46,6 @@ export const useRealtimeIncidents = (token: string | null) => {
       eventName: string,
       payload: IncidentRealtimePayload,
     ) => {
-      console.info(`Realtime event: ${eventName}`, payload);
       invalidateIncidentList();
       invalidateIncident(payload.incidentId);
       invalidateDashboard();
@@ -75,7 +74,6 @@ export const useRealtimeIncidents = (token: string | null) => {
     }
 
     const handleConnect = () => {
-      console.info("Realtime connected");
       if (hasConnected) {
         void queryClient.invalidateQueries({ queryKey: incidentKeys.all });
         invalidateDashboard();
@@ -91,7 +89,7 @@ export const useRealtimeIncidents = (token: string | null) => {
     }
     socket.on("connect", handleConnect);
     socket.on("connect_error", handleConnectError);
-    connectSocket(token);
+    connectSocket();
 
     return () => {
       for (const [eventName, handler] of handlers) {
@@ -101,5 +99,5 @@ export const useRealtimeIncidents = (token: string | null) => {
       socket.off("connect_error", handleConnectError);
       socket.disconnect();
     };
-  }, [token, queryClient]);
+  }, [userId, queryClient]);
 };

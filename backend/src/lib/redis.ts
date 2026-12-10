@@ -37,3 +37,9 @@ rateLimitRedis.on("close", () => {
 });
 
 export const getRedisUrl = () => redisUrl;
+
+export async function closeRateLimitRedis() {
+  // QUIT cannot be queued while the fail-fast client is still connecting.
+  if (rateLimitRedis.status === "ready") await rateLimitRedis.quit();
+  else rateLimitRedis.disconnect();
+}

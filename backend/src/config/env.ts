@@ -11,7 +11,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   DATABASE_URL: z.string().url(),
-  JWT_SECRET: z.string().min(1),
+  API_PROXY_SECRET: optionalEnvironmentString,
+  DEMO_MODE: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  REGISTRATION_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  SESSION_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(3600),
   REDIS_URL: z.string().url().default("redis://localhost:6379"),
   REDIS_PREFIX: z.string().trim().min(1).default("incident"),
   CORS_ORIGINS: z.string().optional(),
@@ -52,8 +55,11 @@ if (!parsed.success) {
 }
 
 if (parsed.data.NODE_ENV === "production") {
-  if (parsed.data.JWT_SECRET.length < 32) {
-    throw new Error("JWT_SECRET must contain at least 32 characters in production");
+  if (!parsed.data.API_PROXY_SECRET || parsed.data.API_PROXY_SECRET.length < 32) {
+    throw new Error("API_PROXY_SECRET must contain at least 32 characters in production");
+  }
+  if (parsed.data.API_PROXY_SECRET.startsWith("replace-with-") || parsed.data.METRICS_TOKEN?.startsWith("replace-with-")) {
+    throw new Error("Replace example secrets before running production services");
   }
   if (!parsed.data.CORS_ORIGINS?.trim()) {
     throw new Error("CORS_ORIGINS must be configured in production");
@@ -64,6 +70,9 @@ if (parsed.data.NODE_ENV === "production") {
 }
 
 if (parsed.data.NOTIFICATION_EMAIL_ENABLED) {
+  if (parsed.data.DEMO_MODE) {
+    throw new Error("Email delivery must be disabled in public demo mode");
+  }
   if (!parsed.data.SMTP_HOST || !parsed.data.SMTP_USER || !parsed.data.SMTP_PASS) {
     throw new Error(
       `SMTP_HOST, SMTP_USER, and SMTP_PASS are required when email delivery is enabled`,

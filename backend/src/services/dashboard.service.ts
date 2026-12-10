@@ -31,7 +31,7 @@ export const getDashboardStats = async () => {
     prisma.incident.groupBy({ by: ["severity"], _count: { _all: true } }),
     prisma.incident.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.incident.count({ where: { status: { not: "RESOLVED" } } }),
-    prisma.incident.count({ where: { status: "OPEN", severity: "SEV1" } }),
+    prisma.incident.count({ where: { status: { not: "RESOLVED" }, severity: "SEV1" } }),
     prisma.incident.count({
       where: { status: "RESOLVED", resolvedAt: { gte: resolvedStart } },
     }),

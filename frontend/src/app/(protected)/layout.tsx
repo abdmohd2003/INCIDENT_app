@@ -6,6 +6,9 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { Header } from "@/components/shell/header";
 import { Sidebar } from "@/components/shell/sidebar";
+import { Dialog } from "@base-ui/react/dialog";
+import { useAuth } from "@/lib/auth/auth-context";
+import Link from "next/link";
 
 export default function ProtectedLayout({
   children,
@@ -14,13 +17,12 @@ export default function ProtectedLayout({
 }>) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const { isDemo } = useAuth();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === "k"
-      ) {
+      if (event.key === "Escape") setSidebarOpen(false);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setCommandOpen(true);
       }
@@ -36,33 +38,49 @@ export default function ProtectedLayout({
   return (
     <AuthGuard>
       <div className="min-h-screen bg-background">
-        {sidebarOpen && (
-          <button
-            type="button"
-            aria-label="Close navigation"
-            className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
-        <Sidebar
-          mobileOpen={sidebarOpen}
-          onNavigate={() => setSidebarOpen(false)}
-        />
+        <Sidebar />
+        <Dialog.Root open={sidebarOpen} onOpenChange={setSidebarOpen}>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/60" />
+            <Dialog.Popup
+              className="fixed inset-y-0 left-0 z-50 w-60 outline-none"
+              aria-describedby={undefined}
+            >
+              <Dialog.Title className="sr-only">
+                Workspace navigation
+              </Dialog.Title>
+              <Sidebar mobileOpen onNavigate={() => setSidebarOpen(false)} />
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
 
         <Header
+          menuOpen={sidebarOpen}
           onMenuClick={() => setSidebarOpen(true)}
           onSearchClick={() => setCommandOpen(true)}
         />
 
-        <main className="min-h-[calc(100vh-3.5rem)] lg:ml-16">
+        {isDemo && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 px-4 py-3 text-xs text-muted-foreground lg:ml-60">
+            <p>
+              Public demo · Fictional incidents. Explore freely; incident data
+              is read-only.
+            </p>
+            <Link href="/guide" className="text-primary hover:underline">
+              First visit? Start here
+            </Link>
+          </div>
+        )}
+
+        <main
+          id="workspace-content"
+          tabIndex={-1}
+          className="min-h-[calc(100vh-5rem)] lg:ml-60"
+        >
           {children}
         </main>
 
-        <CommandPalette
-          open={commandOpen}
-          onOpenChange={setCommandOpen}
-        />
+        <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       </div>
     </AuthGuard>
   );
