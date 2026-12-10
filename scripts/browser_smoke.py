@@ -38,16 +38,21 @@ with sync_playwright() as p:
     assert landing_response.headers.get('x-frame-options') == 'DENY'
     assert landing_response.headers.get('x-content-type-options') == 'nosniff'
     page.wait_for_load_state('networkidle')
-    expect(page.get_by_role('heading', level=1)).to_have_text('When production breaks, keep the response moving.')
+    expect(page.get_by_role('heading', level=1)).to_have_text(re.compile(r'Incident response\.\s*From outage\s*to resolved\.'))
     expect(page.get_by_role('button', name='Explore demo', exact=True)).to_be_enabled()
     assert page.get_by_role('main').count() == 1
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.get_by_role('button', name='Recover', exact=True).click()
+    expect(page.get_by_role('heading', name='Roll back. Verify recovery.', exact=True)).to_be_visible()
+    page.get_by_role('button', name='Resolve', exact=True).click()
+    expect(page.get_by_role('heading', name='Close with the context intact', exact=True)).to_be_visible()
+    page.get_by_role('button', name='Investigate', exact=True).click()
     page.screenshot(path=str(artifacts / 'landing.png'), full_page=True)
 
     page.get_by_role('button', name='Explore demo', exact=True).click()
     page.wait_for_url('**/dashboard')
     page.wait_for_load_state('networkidle')
-    expect(page.get_by_role('heading', name='Dashboard', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='Overview', exact=True)).to_be_visible()
     expect(page.get_by_text('Live updates', exact=True)).to_be_visible(timeout=10000)
     assert page.get_by_role('main').count() == 1
     cookie = next(item for item in context.cookies() if 'incident-session' in item['name'])
@@ -63,6 +68,16 @@ with sync_playwright() as p:
     assert page.request.post(base + '/api/v1/auth/demo').status == 403
     page.screenshot(path=str(artifacts / 'dashboard.png'), full_page=True)
 
+    page.get_by_role('link', name='Getting started', exact=True).click()
+    expect(page.get_by_role('heading', name='Getting started', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='What does each status mean?', exact=True)).to_be_visible()
+    page.get_by_role('link', name='Overview', exact=True).click()
+    expect(page.get_by_role('heading', name='Overview', exact=True)).to_be_visible()
+    page.get_by_role('button', name='Toggle color theme', exact=True).click()
+    expect(page.locator('html')).not_to_have_class(re.compile(r'\bdark\b'))
+    page.screenshot(path=str(artifacts / 'overview-light.png'), full_page=True)
+    page.get_by_role('button', name='Toggle color theme', exact=True).click()
+    expect(page.locator('html')).to_have_class(re.compile(r'\bdark\b'))
     page.get_by_role('link', name='Follow the response', exact=True).click()
     expect(page.get_by_role('heading', level=1)).to_have_text('Checkout errors after payment service release')
     expect(page.get_by_role('heading', name='Comments', exact=True)).to_be_visible()
@@ -82,6 +97,15 @@ with sync_playwright() as p:
     expect(page.get_by_role('heading', name='Team', exact=True)).to_be_visible()
     expect(page.get_by_text('Alex Morgan', exact=True)).to_be_visible()
     assert page.get_by_text('Team management will be built in Phase 11.').count() == 0
+
+    page.get_by_role('link', name='Incidents', exact=True).click()
+    page.get_by_role('textbox', name='Search incidents', exact=True).fill('checkout')
+    expect(page.get_by_role('link', name=re.compile('Checkout errors after payment service release'))).to_have_count(1)
+    expect(page.get_by_role('link', name=re.compile('Delayed order confirmation'))).to_have_count(0)
+    page.get_by_role('button', name='Clear', exact=True).click()
+    expect(page.get_by_role('link', name=re.compile('Delayed order confirmation'))).to_have_count(1)
+    page.get_by_text('More filters', exact=True).click()
+    expect(page.get_by_role('button', name='Assignee', exact=True)).to_be_visible()
 
     page.get_by_role('button', name=re.compile('Search workspace')).click()
     page.get_by_role('combobox').fill('checkout')
@@ -110,17 +134,35 @@ with sync_playwright() as p:
     assert mobile_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     mobile_page.screenshot(path=str(artifacts / 'mobile-landing.png'), full_page=True)
     mobile_page.get_by_role('button', name='Explore demo', exact=True).click()
-    expect(mobile_page.get_by_role('heading', name='Dashboard', exact=True)).to_be_visible()
+    expect(mobile_page.get_by_role('heading', name='Overview', exact=True)).to_be_visible()
+    mobile_page.get_by_role('button', name='Open navigation', exact=True).click()
+    expect(mobile_page.get_by_role('dialog', name='Workspace navigation', exact=True)).to_be_visible()
+    for _ in range(12):
+        mobile_page.keyboard.press('Tab')
+        mobile_page.wait_for_function('document.activeElement.closest("[role=dialog]") !== null', timeout=1000)
+    mobile_page.keyboard.press('Escape')
+    expect(mobile_page.get_by_role('dialog', name='Workspace navigation', exact=True)).not_to_be_visible()
+    expect(mobile_page.get_by_role('button', name='Open navigation', exact=True)).to_be_focused()
     mobile_page.get_by_role('button', name='Open navigation', exact=True).click()
     mobile_page.get_by_role('link', name='Team', exact=True).click()
     expect(mobile_page.get_by_role('heading', name='Team', exact=True)).to_be_visible()
     assert mobile_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     mobile_page.screenshot(path=str(artifacts / 'mobile-team.png'), full_page=True)
 
+    for width in [320, 390, 768, 1024, 1440]:
+        mobile_page.set_viewport_size({'width': width, 'height': 900})
+        for route, heading in [('/dashboard', 'Overview'), ('/incidents', 'Incidents'), ('/guide', 'Getting started')]:
+            mobile_page.goto(base + route)
+            expect(mobile_page.get_by_role('heading', level=1, name=heading, exact=True)).to_be_visible()
+            mobile_page.wait_for_load_state('networkidle')
+            assert mobile_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'Overflow at {width}: {route}'
+            if width in [390, 1440]:
+                mobile_page.screenshot(path=str(artifacts / f'{heading.lower().replace(" ", "-")}-{width}.png'), full_page=True)
+
     page.goto(base + '/about')
     expect(page.get_by_role('heading', level=1)).to_have_text('An incident response workspace, end to end.')
     page.goto(base + '/page-that-does-not-exist')
     expect(page.get_by_role('heading', level=1)).to_have_text('This page isn’t here.')
     assert not errors, json.dumps(errors)
-    print(json.dumps({'result': 'passed', 'checks': ['demo entry', 'HttpOnly session', 'no browser bearer token', 'CSRF rejection', 'read-only enforcement', 'realtime connection', 'guided response', 'private notification receipts', 'reload persistence', 'team', 'incident search', 'logout', 'deep links', 'mobile navigation', 'no horizontal overflow', 'case study', '404 recovery', 'no page exceptions'], 'artifacts': str(artifacts)}, indent=2))
+    print(json.dumps({'result': 'passed', 'checks': ['demo entry', 'HttpOnly session', 'no browser bearer token', 'CSRF rejection', 'read-only enforcement', 'realtime connection', 'guided response', 'private notification receipts', 'reload persistence', 'team', 'incident search', 'logout', 'deep links', 'mobile navigation', 'no horizontal overflow', 'case study', '404 recovery', 'no page exceptions', 'interactive walkthrough', 'beginner guide', 'theme switching', 'keyboard drawer dismissal', 'five responsive widths', 'incident search and clear', 'advanced filter disclosure'], 'artifacts': str(artifacts)}, indent=2))
     browser.close()

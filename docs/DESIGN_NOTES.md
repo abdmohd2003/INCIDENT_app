@@ -1,24 +1,13 @@
-# Recruiter demo design
+# Recruiter demo redesign
 
-The entry page should explain a real incident workflow before asking the visitor to navigate the application. Keep the existing product name and authenticated workspace styling.
+See [DESIGN.md](../DESIGN.md) for the implemented Tracelorn identity, tokens, motion, and navigation. See [PRODUCT.md](../PRODUCT.md) for product truth and the beginner audience.
 
-Palette: paper blue `#f3f6fb`, white `#ffffff`, ink navy `#16243a`, slate `#53647c`, cobalt `#315ce8`, recovery green `#267a5c`. Incident severity uses the existing red semantics. The landing page owns these tokens; the app's existing light/dark tokens are preserved.
+The old icon-only violet workspace obscured page names and used severity codes without explanation. This redesign makes navigation visible, replaces codes with readable labels plus their original codes, and puts the response story before historical charts. The guided checkout incident and Getting started page provide two routes for first-time visitors.
 
-Type: a local system sans stack for headings and body, with ordinary sentence case. Tabular timestamps belong to the timeline. No external font download is needed for the production build.
+The landing page keeps a split composition but makes the response preview interactive. Its three stages are fictional summaries of the seeded checkout scenario; it is not live telemetry. The preview intentionally compresses the full five-state workflow into three chapters. The actual incident view displays all five states and defines the current one.
 
-Layout: a left-aligned introduction and primary action beside a larger incident narrative. Below, three short engineering decisions connect implementation to behavior; a separate case-study page carries the technical detail.
+Implementation preserves the BFF session boundary, server-enforced roles, incident mutations, query invalidation, realtime tickets, and private demo notification receipts. The new visual layer does not change the authorization model.
 
-```text
-Product name                     Case study / Source
+Motion uses the already installed library, with one finite entrance and state-driven transitions. The Taste letters-assemble effect was not added: moving scattered letters would compete with the walkthrough and make the beginner flow harder to scan. The existing app remains a dynamic Next.js application rather than following the skill’s new-static-site scaffold.
 
-Problem and purpose       Fictional checkout incident
-Explore demo              Response timeline and outcome
-No account needed
-
-Three engineering decisions with links to source
-Author and project context
-```
-
-The timeline is the distinctive feature. It is a labeled preview of the same fictional scenario available in the app, not a fabricated screenshot or live telemetry. Keep surrounding chrome quiet, respect reduced motion, support keyboard focus and small screens, and avoid decorative card grids or gradients.
-
-Review before implementation: rejected the generic dashboard-and-metrics hero because it hid the response story. The final direction leads with the incident and its evidence. Performance and uptime claims require actual measurements and are omitted from marketing copy.
+The public name search rejected Tandrel, Veylane, and Traceloom because existing products used those names. Tracelorn had no obvious exact-name product match in the limited search on 2026-12-10. No availability claim is made.

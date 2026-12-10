@@ -1,57 +1,156 @@
 import Link from "next/link";
-import { CheckCircle2, ShieldAlert } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  GitBranch,
+  Radio,
+  LockKeyhole,
+} from "lucide-react";
+import { Brand } from "@/components/brand";
 import { DemoEntryButton } from "@/components/demo/entry-button";
+import { ResponsePreview } from "@/components/demo/response-preview";
 import { SOURCE_URL } from "@/lib/project";
 import styles from "./page.module.css";
-
 export default function Home() {
-  return <div className={styles.page}>
-    <div className={styles.shell}>
-      <header className={styles.nav}>
-        <Link href="/" className={styles.brand}><ShieldAlert size={24} aria-hidden="true" />Incident Management</Link>
-        <nav aria-label="Project navigation" className={styles.links}>
-          <Link href="/about">Case study</Link>
-          <a href={SOURCE_URL} target="_blank" rel="noreferrer">View source</a>
-        </nav>
-      </header>
-      <main>
-        <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={styles.intro}>
-            <h1 id="hero-title">When production breaks, keep the response moving.</h1>
-            <p>A workspace for the people resolving an incident. Track ownership, follow the response, and keep a clear record of what happened.</p>
-            <div className={styles.actions}><DemoEntryButton className={styles.entry} /></div>
-            <p className={styles.caption}>No account needed. A read-only workspace with fictional data.</p>
-          </div>
-          <div className={styles.preview} aria-label="Preview of the fictional checkout incident">
-            <div className={styles.previewHeader}><span>Response walkthrough</span><span>Fictional incident</span></div>
-            <div className={styles.previewBody}>
-              <span className={styles.severity}>SEV1 · Checkout</span>
-              <h2>Checkout errors after a payment release</h2>
-              <p className={styles.description}>A deployment goes wrong. The team follows the evidence, rolls back, and records the recovery.</p>
-              <ol className={styles.timeline}>
-                <li><time>+0 min</time><div><strong>Declare and assign</strong><p>Checkout errors reach 18%. Sam takes ownership.</p></div></li>
-                <li><time>+14 min</time><div><strong>Find the contributing change</strong><p>Responders correlate the spike with release v2.8.1.</p></div></li>
-                <li><time>+32 min</time><div><strong>Roll back and verify</strong><p>The release is reverted. The team watches recovery.</p></div></li>
-                <li><time>+47 min</time><div><strong>Resolve with a record</strong><p>Comments and status changes remain in the timeline.</p></div></li>
-              </ol>
-              <div className={styles.outcome}><CheckCircle2 size={17} aria-hidden="true" /><span>Recovery verified. Every response decision has context.</span></div>
+  return (
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <header className={styles.nav}>
+          <Link href="/" aria-label="Tracelorn home">
+            <Brand />
+          </Link>
+          <nav aria-label="Project navigation" className={styles.links}>
+            <Link href="/about">
+              The build <ArrowUpRight size={14} />
+            </Link>
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+              Source code <ArrowUpRight size={14} />
+            </a>
+          </nav>
+        </header>
+        <main>
+          <section className={styles.hero} aria-labelledby="hero-title">
+            <div className={styles.intro}>
+              <h1 id="hero-title">
+                Incident response.
+                <br />
+                From outage
+                <br />
+                to <span>resolved.</span>
+              </h1>
+              <p>
+                When a service goes down, the response shouldn’t get lost. Bring
+                the issue, the people, and every decision into one shared
+                workspace.
+              </p>
+              <div className={styles.actions}>
+                <DemoEntryButton className={styles.entry} />
+                <a href="#walkthrough" className={styles.secondary}>
+                  See how it works <ArrowDown size={16} />
+                </a>
+              </div>
+              <p className={styles.caption}>
+                <Check size={15} /> No signup · Read-only demo · Fictional data
+              </p>
             </div>
-          </div>
-        </section>
-        <section className={styles.notes} aria-labelledby="engineering-title">
-          <h2 id="engineering-title">Built around the response.</h2>
-          <div className={styles.decisions}>
-            <article><h3>One shared view</h3><p>Realtime updates refresh incident details across connected browsers. Reconnecting clients fetch current data again.</p></article>
-            <article><h3>A record you can follow</h3><p>Incident changes and their timeline entries are saved together, so the response has an auditable history.</p></article>
-            <article><h3>Permissions that hold</h3><p>Roles are enforced by the API. Public visitors can explore the workspace without changing incident data.</p></article>
-          </div>
-          <Link className={styles.textLink} href="/about">Read the engineering case study</Link>
-        </section>
-      </main>
-      <footer className={styles.footer}>
-        <p>A full-stack portfolio project by Abdullah Mohammed.</p>
-        <a href={SOURCE_URL} target="_blank" rel="noreferrer">Code, tests, and architecture</a>
-      </footer>
+            <ResponsePreview />
+          </section>
+          <section
+            id="walkthrough"
+            className={styles.notes}
+            aria-labelledby="engineering-title"
+          >
+            <div className={styles.sectionHeading}>
+              <h2 id="engineering-title">A response you can follow</h2>
+              <p>
+                New to incident management? An incident is a service problem
+                that needs a coordinated response. Start with one checkout
+                outage and follow the team through recovery.
+              </p>
+            </div>
+            <ol className={styles.workflow}>
+              <li>
+                <span>1</span>
+                <div>
+                  <h3>Understand the impact</h3>
+                  <p>
+                    See what broke, how serious it is, and who is leading the
+                    response.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <h3>Follow the investigation</h3>
+                  <p>
+                    Read responder notes and watch the status progress as the
+                    team works.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span>3</span>
+                <div>
+                  <h3>Review the recovery</h3>
+                  <p>
+                    Trace each change in the timeline, with the person and time
+                    attached.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section className={styles.build} aria-labelledby="build-title">
+            <div>
+              <h2 id="build-title">The implementation behind the response</h2>
+              <Link className={styles.textLink} href="/about">
+                Read the engineering case study <ArrowUpRight size={16} />
+              </Link>
+              <div className={styles.actions}>
+                <DemoEntryButton
+                  className={styles.entry}
+                  label="Open the workspace"
+                />
+              </div>
+            </div>
+            <dl className={styles.decisions}>
+              <div>
+                <dt>
+                  <Radio size={18} /> Realtime updates
+                </dt>
+                <dd>
+                  Connected browsers refresh as the response changes.
+                  Reconnecting fetches current data again.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <GitBranch size={18} /> Auditable changes
+                </dt>
+                <dd>
+                  Incident changes and timeline entries are saved together in
+                  one database transaction.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <LockKeyhole size={18} /> Enforced permissions
+                </dt>
+                <dd>
+                  The API controls access. Demo visitors explore as viewers,
+                  with private notification read states.
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </main>
+        <footer className={styles.footer}>
+          <p>Designed and built by Abdullah Mohammed</p>
+          <span>Tracelorn · Incident response workspace</span>
+        </footer>
+      </div>
     </div>
-  </div>;
+  );
 }

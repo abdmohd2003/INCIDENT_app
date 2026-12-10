@@ -1,8 +1,6 @@
 import { Check } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 import type { IncidentStatus } from "./status-badge";
-
 export const STATUSES: readonly IncidentStatus[] = [
   "OPEN",
   "INVESTIGATING",
@@ -10,108 +8,74 @@ export const STATUSES: readonly IncidentStatus[] = [
   "RESOLVING",
   "RESOLVED",
 ];
-
-const statusLabels: Record<IncidentStatus, string> = {
+export const STATUS_DESCRIPTIONS: Record<IncidentStatus, string> = {
+  OPEN: "The issue has been reported. A responder needs to assess the impact.",
+  INVESTIGATING: "The team is finding the cause and deciding what to do next.",
+  MITIGATING: "The team is taking action to reduce the impact on users.",
+  RESOLVING:
+    "A fix is in place. The team is checking that the service has recovered.",
+  RESOLVED:
+    "Recovery is confirmed. The response history stays available for review.",
+};
+const labels: Record<IncidentStatus, string> = {
   OPEN: "Open",
   INVESTIGATING: "Investigating",
   MITIGATING: "Mitigating",
   RESOLVING: "Resolving",
   RESOLVED: "Resolved",
 };
-
-type StatusStepperProps = {
-  currentStatus: IncidentStatus;
-  className?: string;
-};
-
 export function StatusStepper({
   currentStatus,
   className,
-}: StatusStepperProps) {
-  const currentIndex = STATUSES.indexOf(currentStatus);
-
+}: {
+  currentStatus: IncidentStatus;
+  className?: string;
+}) {
+  const current = STATUSES.indexOf(currentStatus);
   return (
-    <div
+    <section
       className={cn(
-        "w-full overflow-x-auto",
+        "rounded-xl border border-border bg-card p-5 sm:p-6",
         className,
       )}
       aria-label="Incident status"
     >
-      <ol className="flex min-w-[520px] items-start">
-        {STATUSES.map((status, index) => {
-          const isCurrent = status === currentStatus;
-          const isComplete = index < currentIndex;
-          const isLast = index === STATUSES.length - 1;
-
-          return (
-            <li
-              key={status}
-              className="flex min-w-0 flex-1 items-start"
+      <ol className="grid gap-4 sm:grid-cols-5 sm:gap-2">
+        {STATUSES.map((status, i) => (
+          <li
+            key={status}
+            aria-current={i === current ? "step" : undefined}
+            className="flex items-center gap-3 sm:flex-col sm:items-start"
+          >
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs",
+                i <= current
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground",
+              )}
             >
-              <div className="flex w-full flex-col items-center">
-                <div className="flex w-full items-center">
-                  <div
-                    className={cn(
-                      "h-px flex-1",
-                      index === 0
-                        ? "bg-transparent"
-                        : isComplete || isCurrent
-                          ? "bg-primary"
-                          : "bg-border",
-                    )}
-                  />
-
-                  <div
-                    className={cn(
-                      "flex size-7 shrink-0 items-center justify-center rounded-full border",
-                      "font-mono text-[11px] transition-ui",
-                      isComplete &&
-                        "border-primary bg-primary text-primary-foreground",
-                      isCurrent &&
-                        "border-primary bg-primary/15 text-primary ring-4 ring-primary/10",
-                      !isComplete &&
-                        !isCurrent &&
-                        "border-border bg-muted text-muted-foreground",
-                    )}
-                    aria-current={
-                      isCurrent ? "step" : undefined
-                    }
-                  >
-                    {isComplete ? (
-                      <Check className="size-3.5" />
-                    ) : (
-                      index + 1
-                    )}
-                  </div>
-
-                  <div
-                    className={cn(
-                      "h-px flex-1",
-                      isLast
-                        ? "bg-transparent"
-                        : isComplete
-                          ? "bg-primary"
-                          : "bg-border",
-                    )}
-                  />
-                </div>
-
-                <span
-                  className={cn(
-                    "mt-2 text-center text-xs",
-                    isCurrent
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {statusLabels[status]}
-                </span>
-              </div>
-            </li>
-          );
-        })}
+              {i < current ? <Check size={14} /> : i + 1}
+            </span>
+            <span
+              className={cn(
+                "text-sm",
+                i === current
+                  ? "font-medium text-primary"
+                  : "text-muted-foreground",
+              )}
+            >
+              {labels[status]}
+            </span>
+          </li>
+        ))}
       </ol>
-    </div>
+      <p className="mt-5 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+        <strong className="font-medium text-foreground">
+          {labels[currentStatus]}:
+        </strong>{" "}
+        {STATUS_DESCRIPTIONS[currentStatus]}
+      </p>
+    </section>
   );
 }

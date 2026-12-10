@@ -1,0 +1,11 @@
+{
+  "chosen": "Tracelorn",
+  "checkedAt": "2026-12-10",
+  "queries": ["\"Tracelorn\"", "\"Tracelorn\" incident response software", "\"tracelorn.com\""],
+  "result": "No obvious exact-name software product match surfaced in the limited public search. Domain registration and trademarks were not checked.",
+  "rejected": [
+    {"name":"Tandrel","reason":"Existing software and workflow products","source":"https://www.tandrel.site/"},
+    {"name":"Veylane","reason":"Existing brand","source":"https://shop-veylane.com/"},
+    {"name":"Traceloom","reason":"Existing developer tools","source":"https://traceloom.io/"}
+  ]
+}

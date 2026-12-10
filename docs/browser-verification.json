@@ -1,0 +1,32 @@
+{
+  "result": "passed",
+  "checks": [
+    "demo entry",
+    "HttpOnly session",
+    "no browser bearer token",
+    "CSRF rejection",
+    "read-only enforcement",
+    "realtime connection",
+    "guided response",
+    "private notification receipts",
+    "reload persistence",
+    "team",
+    "incident search",
+    "logout",
+    "deep links",
+    "mobile navigation",
+    "no horizontal overflow",
+    "case study",
+    "404 recovery",
+    "no page exceptions",
+    "interactive walkthrough",
+    "beginner guide",
+    "theme switching",
+    "keyboard drawer dismissal",
+    "five responsive widths",
+    "incident search and clear",
+    "advanced filter disclosure",
+    "mobile navigation focus containment and restoration"
+  ],
+  "artifacts": "Selected screenshots: docs/screenshots; CI retains the complete browser set."
+}

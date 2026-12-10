@@ -5,7 +5,14 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { DEMO_SCENARIO_PATH } from "@/lib/project";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Activity, ArrowLeft, Loader2, MessageSquare, Pencil, UserRound } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  Loader2,
+  MessageSquare,
+  Pencil,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -76,7 +83,7 @@ export default function IncidentDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-4 sm:p-6" role="status">
+      <div className="workspace-page" role="status">
         <p className="text-sm text-muted-foreground">Loading incident...</p>
       </div>
     );
@@ -84,13 +91,21 @@ export default function IncidentDetailsPage() {
 
   if (isError) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="workspace-page">
         <Link href="/incidents" className="mb-5 inline-flex">
-          <Button type="button" variant="ghost"><ArrowLeft />Back to incidents</Button>
+          <Button type="button" variant="ghost">
+            <ArrowLeft />
+            Back to incidents
+          </Button>
         </Link>
-        <div role="alert" className="rounded-lg border border-destructive/30 bg-card p-6">
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-card p-6"
+        >
           <p className="text-sm text-destructive">
-            {error instanceof Error ? error.message : "Failed to load incident."}
+            {error instanceof Error
+              ? error.message
+              : "Failed to load incident."}
           </p>
         </div>
       </div>
@@ -99,9 +114,12 @@ export default function IncidentDetailsPage() {
 
   if (!incident) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="workspace-page">
         <Link href="/incidents" className="mb-5 inline-flex">
-          <Button type="button" variant="ghost"><ArrowLeft />Back to incidents</Button>
+          <Button type="button" variant="ghost">
+            <ArrowLeft />
+            Back to incidents
+          </Button>
         </Link>
         <div className="rounded-lg border border-border bg-card p-6">
           <p className="text-sm font-medium">Incident not found.</p>
@@ -111,9 +129,9 @@ export default function IncidentDetailsPage() {
   }
 
   const nextStatus = NEXT_STATUS[incident.status];
-  const currentAssignee = usersData?.users.find(
-    (user) => user.id === incident.assignedToId,
-  ) ?? incident.assignedTo;
+  const currentAssignee =
+    usersData?.users.find((user) => user.id === incident.assignedToId) ??
+    incident.assignedTo;
   const comments = commentsData?.comments ?? [];
   const timelineEvents = timelineData?.events ?? [];
 
@@ -136,7 +154,11 @@ export default function IncidentDetailsPage() {
       await reopenMutation.mutateAsync();
       toast.success("Incident reopened and moved to Open.");
     } catch (mutationError) {
-      toast.error(mutationError instanceof Error ? mutationError.message : "Failed to reopen incident.");
+      toast.error(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Failed to reopen incident.",
+      );
     }
   };
 
@@ -171,9 +193,12 @@ export default function IncidentDetailsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6">
+    <div className="workspace-page">
       <Link href="/incidents" className="mb-5 inline-flex">
-        <Button type="button" variant="ghost"><ArrowLeft />Back to incidents</Button>
+        <Button type="button" variant="ghost">
+          <ArrowLeft />
+          Back to incidents
+        </Button>
       </Link>
 
       <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -182,7 +207,9 @@ export default function IncidentDetailsPage() {
             <SeverityBadge severity={incident.severity} />
             <StatusBadge status={incident.status} />
           </div>
-          <h1 className="wrap-break-word text-2xl font-semibold tracking-tight">{incident.title}</h1>
+          <h1 className="wrap-break-word text-2xl font-semibold tracking-tight">
+            {incident.title}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Created {new Date(incident.createdAt).toLocaleString()}
           </p>
@@ -191,68 +218,134 @@ export default function IncidentDetailsPage() {
         {canMutate && (
           <div className="flex flex-wrap gap-2">
             {nextStatus && (
-              <Button type="button" onClick={changeStatus} disabled={statusMutation.isPending || reopenMutation.isPending}>
-                {statusMutation.isPending && <Loader2 className="animate-spin" />}
-                {nextStatus === "RESOLVED" ? "Resolve incident" : `Move to ${STATUS_LABELS[nextStatus]}`}
+              <Button
+                type="button"
+                onClick={changeStatus}
+                disabled={statusMutation.isPending || reopenMutation.isPending}
+              >
+                {statusMutation.isPending && (
+                  <Loader2 className="animate-spin" />
+                )}
+                {nextStatus === "RESOLVED"
+                  ? "Resolve incident"
+                  : `Move to ${STATUS_LABELS[nextStatus]}`}
               </Button>
             )}
             {incident.status === "RESOLVED" && (
-              <Button type="button" onClick={reopen} disabled={reopenMutation.isPending || statusMutation.isPending}>
-                {reopenMutation.isPending && <Loader2 className="animate-spin" />}
+              <Button
+                type="button"
+                onClick={reopen}
+                disabled={reopenMutation.isPending || statusMutation.isPending}
+              >
+                {reopenMutation.isPending && (
+                  <Loader2 className="animate-spin" />
+                )}
                 Reopen incident
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={() => setEditOpen(true)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setEditOpen(true)}
+            >
               Edit
             </Button>
           </div>
         )}
       </header>
 
-      {isDemo && `/incidents/${id}` === DEMO_SCENARIO_PATH && <section className="mb-6 rounded-lg border border-primary/25 bg-primary/5 p-4" aria-label="Sample incident guide"><h2 className="text-sm font-medium">Inside the sample response</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">Start with the impact, read the responder notes, then follow the timeline. This fictional incident was resolved in 47 minutes.</p><nav aria-label="Response sections" className="mt-3 flex flex-wrap gap-5 text-sm text-primary"><a href="#incident-context" className="hover:underline">Impact and context</a><a href="#response-comments" className="hover:underline">Responder notes</a><a href="#response-timeline" className="hover:underline">Response timeline</a></nav></section>}
+      {isDemo && `/incidents/${id}` === DEMO_SCENARIO_PATH && (
+        <section
+          className="mb-6 rounded-lg border border-primary/25 bg-primary/5 p-4"
+          aria-label="Sample incident guide"
+        >
+          <h2 className="text-sm font-medium">Inside the sample response</h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Start with the impact, read the responder notes, then follow the
+            timeline. This fictional incident was resolved in 47 minutes.
+          </p>
+          <nav
+            aria-label="Response sections"
+            className="mt-3 flex flex-wrap gap-5 text-sm text-primary"
+          >
+            <a href="#incident-context" className="hover:underline">
+              Impact and context
+            </a>
+            <a href="#response-comments" className="hover:underline">
+              Responder notes
+            </a>
+            <a href="#response-timeline" className="hover:underline">
+              Response timeline
+            </a>
+          </nav>
+        </section>
+      )}
 
       <div className="mb-6 overflow-x-auto">
         <StatusStepper currentStatus={incident.status} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-6">
-          <section id="incident-context" className="rounded-lg border border-border bg-card p-5">
-            <h2 className="mb-4 font-semibold">Incident details</h2>
+          <section
+            id="incident-context"
+            className="rounded-lg border border-border bg-card p-5"
+          >
+            <h2 className="mb-4 font-semibold">Impact and context</h2>
             <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
               {incident.description || "No description provided."}
             </p>
           </section>
 
-          <section id="response-comments" className="rounded-lg border border-border bg-card p-5">
+          <section
+            id="response-comments"
+            className="rounded-lg border border-border bg-card p-5"
+          >
             <h2 className="mb-4 font-semibold">Comments</h2>
             {commentsLoading ? (
-              <p className="text-sm text-muted-foreground">Loading comments...</p>
+              <p className="text-sm text-muted-foreground">
+                Loading comments...
+              </p>
             ) : commentsError ? (
               <p role="alert" className="text-sm text-destructive">
-                {commentsQueryError instanceof Error ? commentsQueryError.message : "Failed to load comments."}
+                {commentsQueryError instanceof Error
+                  ? commentsQueryError.message
+                  : "Failed to load comments."}
               </p>
             ) : comments.length === 0 ? (
               <p className="text-sm text-muted-foreground">No comments yet.</p>
             ) : (
               <div className="space-y-4">
                 {comments.map((item) => (
-                  <article key={item.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
+                  <article
+                    key={item.id}
+                    className="border-b border-border pb-4 last:border-0 last:pb-0"
+                  >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <p className="text-sm font-medium">{item.user.name}</p>
-                      <time dateTime={item.createdAt} className="text-xs text-muted-foreground">
+                      <time
+                        dateTime={item.createdAt}
+                        className="text-xs text-muted-foreground"
+                      >
                         {new Date(item.createdAt).toLocaleString()}
                       </time>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{item.content}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
+                      {item.content}
+                    </p>
                   </article>
                 ))}
               </div>
             )}
 
             {canMutate && (
-              <form onSubmit={submitComment} className="mt-5 border-t border-border pt-4">
-                <label htmlFor="incident-comment" className="sr-only">Add a comment</label>
+              <form
+                onSubmit={submitComment}
+                className="mt-5 border-t border-border pt-4"
+              >
+                <label htmlFor="incident-comment" className="sr-only">
+                  Add a comment
+                </label>
                 <Textarea
                   id="incident-comment"
                   value={comment}
@@ -262,8 +355,14 @@ export default function IncidentDetailsPage() {
                   disabled={commentMutation.isPending}
                 />
                 <div className="mt-2 flex justify-end">
-                  <Button type="submit" size="sm" disabled={commentMutation.isPending || !comment.trim()}>
-                    {commentMutation.isPending && <Loader2 className="animate-spin" />}
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={commentMutation.isPending || !comment.trim()}
+                  >
+                    {commentMutation.isPending && (
+                      <Loader2 className="animate-spin" />
+                    )}
                     Add comment
                   </Button>
                 </div>
@@ -271,28 +370,39 @@ export default function IncidentDetailsPage() {
             )}
           </section>
 
-          <section id="response-timeline" className="rounded-lg border border-border bg-card p-5">
+          <section
+            id="response-timeline"
+            className="rounded-lg border border-border bg-card p-5"
+          >
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
-              <Activity className="size-4" />Timeline
+              <Activity className="size-4" />
+              Timeline
             </h2>
             {timelineLoading ? (
-              <p className="text-sm text-muted-foreground">Loading timeline...</p>
+              <p className="text-sm text-muted-foreground">
+                Loading timeline...
+              </p>
             ) : timelineError ? (
               <p role="alert" className="text-sm text-destructive">
-                {timelineQueryError instanceof Error ? timelineQueryError.message : "Failed to load timeline."}
+                {timelineQueryError instanceof Error
+                  ? timelineQueryError.message
+                  : "Failed to load timeline."}
               </p>
             ) : timelineEvents.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No events recorded.</p>
+              <p className="text-sm text-muted-foreground">
+                No events recorded.
+              </p>
             ) : (
               <ol className="space-y-4">
                 {timelineEvents.map((event) => {
-                  const EventIcon = event.type === "COMMENT_ADDED"
-                    ? MessageSquare
-                    : event.type === "ASSIGNED" || event.type === "UNASSIGNED"
-                      ? UserRound
-                      : event.type === "UPDATED"
-                        ? Pencil
-                        : Activity;
+                  const EventIcon =
+                    event.type === "COMMENT_ADDED"
+                      ? MessageSquare
+                      : event.type === "ASSIGNED" || event.type === "UNASSIGNED"
+                        ? UserRound
+                        : event.type === "UPDATED"
+                          ? Pencil
+                          : Activity;
 
                   return (
                     <li key={event.id} className="flex gap-3">
@@ -301,13 +411,28 @@ export default function IncidentDetailsPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <p className="text-sm font-medium">{event.type.replaceAll("_", " ")}</p>
-                          <time dateTime={event.createdAt} className="text-xs text-muted-foreground">
+                          <p className="text-sm font-medium">
+                            {event.type.charAt(0) +
+                              event.type
+                                .slice(1)
+                                .toLowerCase()
+                                .replaceAll("_", " ")}
+                          </p>
+                          <time
+                            dateTime={event.createdAt}
+                            className="text-xs text-muted-foreground"
+                          >
                             {new Date(event.createdAt).toLocaleString()}
                           </time>
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">{event.message}</p>
-                        {event.user && <p className="mt-1 text-xs text-muted-foreground">{event.user.name}</p>}
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {event.message}
+                        </p>
+                        {event.user && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {event.user.name}
+                          </p>
+                        )}
                       </div>
                     </li>
                   );
@@ -323,19 +448,27 @@ export default function IncidentDetailsPage() {
             {currentAssignee && (
               <p className="mb-3 text-sm">
                 <span className="font-medium">{currentAssignee.name}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">{currentAssignee.email}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {currentAssignee.email}
+                </span>
               </p>
             )}
-            {canMutate && (
-              usersLoading ? (
-                <p className="text-sm text-muted-foreground">Loading users...</p>
+            {canMutate &&
+              (usersLoading ? (
+                <p className="text-sm text-muted-foreground">
+                  Loading users...
+                </p>
               ) : usersError ? (
                 <p role="alert" className="text-sm text-destructive">
-                  {usersQueryError instanceof Error ? usersQueryError.message : "Failed to load users."}
+                  {usersQueryError instanceof Error
+                    ? usersQueryError.message
+                    : "Failed to load users."}
                 </p>
               ) : (
                 <label className="block space-y-2">
-                  <span className="text-xs text-muted-foreground">Assign to</span>
+                  <span className="text-xs text-muted-foreground">
+                    Assign to
+                  </span>
                   <select
                     aria-label="Assign incident to a user"
                     value={incident.assignedToId ?? ""}
@@ -345,41 +478,64 @@ export default function IncidentDetailsPage() {
                     disabled={assignMutation.isPending}
                     className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm disabled:opacity-50"
                   >
-                    {!incident.assignedToId && <option value="" disabled>Select a user</option>}
-                    {usersData?.users.filter((user) => user.role !== "VIEWER").map((user) => (
-                      <option key={user.id} value={user.id}>{user.name} ({user.email})</option>
-                    ))}
+                    {!incident.assignedToId && (
+                      <option value="" disabled>
+                        Select a user
+                      </option>
+                    )}
+                    {usersData?.users
+                      .filter((user) => user.role !== "VIEWER")
+                      .map((user) => (
+                        <option key={user.id} value={user.id}>
+                          {user.name} ({user.email})
+                        </option>
+                      ))}
                   </select>
-                  {assignMutation.isPending && <span className="block text-xs text-muted-foreground">Assigning...</span>}
+                  {assignMutation.isPending && (
+                    <span className="block text-xs text-muted-foreground">
+                      Assigning...
+                    </span>
+                  )}
                 </label>
-              )
+              ))}
+            {!currentAssignee && !canMutate && (
+              <p className="text-sm text-muted-foreground">Unassigned</p>
             )}
-            {!currentAssignee && !canMutate && <p className="text-sm text-muted-foreground">Unassigned</p>}
           </section>
 
           <section className="rounded-lg border border-border bg-card p-5">
-            <h2 className="mb-4 font-semibold">Metadata</h2>
+            <h2 className="mb-4 font-semibold">Incident record</h2>
             <dl className="space-y-3 text-sm">
               <div>
                 <dt className="text-xs text-muted-foreground">Incident ID</dt>
-                <dd className="mt-1 break-all font-mono text-xs">{incident.id}</dd>
+                <dd className="mt-1 break-all font-mono text-xs">
+                  {incident.id}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Created by</dt>
-                <dd className="mt-1 break-all text-xs">{incident.createdBy?.name ?? incident.createdById}</dd>
+                <dd className="mt-1 break-all text-xs">
+                  {incident.createdBy?.name ?? incident.createdById}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Created</dt>
-                <dd className="mt-1">{new Date(incident.createdAt).toLocaleString()}</dd>
+                <dd className="mt-1">
+                  {new Date(incident.createdAt).toLocaleString()}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Updated</dt>
-                <dd className="mt-1">{new Date(incident.updatedAt).toLocaleString()}</dd>
+                <dd className="mt-1">
+                  {new Date(incident.updatedAt).toLocaleString()}
+                </dd>
               </div>
               {incident.resolvedAt && (
                 <div>
                   <dt className="text-xs text-muted-foreground">Resolved</dt>
-                  <dd className="mt-1">{new Date(incident.resolvedAt).toLocaleString()}</dd>
+                  <dd className="mt-1">
+                    {new Date(incident.resolvedAt).toLocaleString()}
+                  </dd>
                 </div>
               )}
             </dl>

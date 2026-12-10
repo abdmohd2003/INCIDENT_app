@@ -29,7 +29,7 @@ export function AuthGuard({
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div
-          className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-violet-500"
+          className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-primary"
           aria-label="Loading"
         />
       </div>

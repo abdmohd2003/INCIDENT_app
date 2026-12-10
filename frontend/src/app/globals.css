@@ -1,7 +1,30 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/geist-regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/geist-medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/geist-semibold.ttf") format("truetype");
+}
 
 :root {
-  --font-geist-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-sans:
+    Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-geist-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --background: #f7f7f8;
   --foreground: #18181b;
@@ -12,7 +35,7 @@
   --popover: #ffffff;
   --popover-foreground: #18181b;
 
-  --primary: #8b5cf6;
+  --primary: #1673b8;
   --primary-foreground: #ffffff;
 
   --secondary: #f0f0f2;
@@ -29,7 +52,7 @@
 
   --border: #dedee3;
   --input: #dedee3;
-  --ring: #8b5cf6;
+  --ring: #1673b8;
 
   --radius: 8px;
 
@@ -53,40 +76,41 @@
 }
 
 .dark {
-  --background: #0b0b0f;
-  --foreground: #ededf0;
+  color-scheme: dark;
+  --background: #0a0d14;
+  --foreground: #e9edf3;
 
-  --card: #131318;
+  --card: #111722;
   --card-foreground: #ededf0;
 
-  --popover: #131318;
+  --popover: #111722;
   --popover-foreground: #ededf0;
 
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
+  --primary: #5ab9fc;
+  --primary-foreground: #0a0d14;
 
-  --secondary: #1a1a21;
+  --secondary: #1a2230;
   --secondary-foreground: #ededf0;
 
-  --muted: #1a1a21;
-  --muted-foreground: #8b8b96;
+  --muted: #1a2230;
+  --muted-foreground: #a2afc2;
 
-  --accent: #1a1a21;
+  --accent: #1a2230;
   --accent-foreground: #ededf0;
 
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  --border: #26262e;
-  --input: #26262e;
-  --ring: #8b5cf6;
+  --border: #2b3545;
+  --input: #2b3545;
+  --ring: #1673b8;
 
-  --surface: #131318;
-  --surface-raised: #1a1a21;
-  --surface-border: #26262e;
+  --surface: #111722;
+  --surface-raised: #1a2230;
+  --surface-border: #2b3545;
 
   --text-primary: #ededf0;
-  --text-muted: #8b8b96;
+  --text-muted: #a2afc2;
 }
 
 @theme inline {
@@ -135,7 +159,9 @@ html {
   background: var(--background);
 }
 
-[id] { scroll-margin-top: 6rem; }
+[id] {
+  scroll-margin-top: 6rem;
+}
 
 body {
   min-height: 100vh;
@@ -163,42 +189,11 @@ select {
    Design utilities
 --------------------------------- */
 
+/* Opaque surfaces keep workspace text legible while scrolling. */
 .glass {
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
-
-.glow {
-  box-shadow:
-    0 0 32px color-mix(in srgb, var(--primary) 18%, transparent),
-    0 0 80px color-mix(in srgb, var(--primary) 8%, transparent);
-}
-
-.sev1-glow {
-  box-shadow:
-    inset 2px 0 0 var(--severity-sev1),
-    0 0 24px color-mix(in srgb, var(--severity-sev1) 10%, transparent);
-}
-
-.brutal-btn {
-  box-shadow: 3px 3px 0 #a78bfa;
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.brutal-btn:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 #a78bfa;
-}
-
-.brutal-btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 #a78bfa;
-}
-
 .mono-id {
   font-family: var(--font-geist-mono), monospace;
   font-variant-numeric: tabular-nums;
@@ -206,11 +201,11 @@ select {
 
 .micro-label {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   line-height: 1rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .squared-badge {
@@ -227,23 +222,7 @@ select {
 }
 
 .login-mesh {
-  background:
-    radial-gradient(
-      circle at 20% 20%,
-      color-mix(in srgb, var(--primary) 20%, transparent),
-      transparent 32%
-    ),
-    radial-gradient(
-      circle at 80% 30%,
-      color-mix(in srgb, var(--primary) 12%, transparent),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 50% 90%,
-      color-mix(in srgb, var(--primary) 10%, transparent),
-      transparent 34%
-    ),
-    var(--background);
+  background: var(--background);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -254,5 +233,107 @@ select {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+input,
+textarea {
+  caret-color: var(--primary);
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled),
+a {
+  touch-action: manipulation;
+}
+.workspace-page {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 32px;
+}
+.workspace-page > header h1 {
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.workspace-page > header {
+  margin-bottom: 28px;
+}
+.workspace-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+@media (max-width: 640px) {
+  .workspace-page {
+    padding: 24px 16px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  a,
+  button {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+}
+
+@media (max-width: 1023px) {
+  #workspace-navigation {
+    animation: navigation-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes navigation-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@media (max-width: 639px) {
+  .incident-table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .incident-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .incident-table tbody {
+    display: block;
+  }
+  .incident-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+    gap: 12px;
+  }
+  .incident-table td {
+    padding: 0;
+    min-width: 0;
+  }
+  .incident-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .incident-table td:last-child {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+  .incident-table td p {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

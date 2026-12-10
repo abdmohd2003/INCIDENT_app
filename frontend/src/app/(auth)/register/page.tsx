@@ -46,7 +46,7 @@ export default function RegisterPage() {
   if (isLoading || isAuthenticated || authConfig.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="size-5 animate-spin text-violet-500" />
+        <Loader2 className="size-5 animate-spin text-primary" />
       </div>
     );
   }
@@ -64,7 +64,7 @@ export default function RegisterPage() {
       <section className="relative w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
-            <ShieldAlert className="size-5 text-violet-500" />
+            <ShieldAlert className="size-5 text-primary" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Create your account</h1>
           <p className="mt-2 text-sm text-muted-foreground">Join the incident response workspace.</p>
@@ -116,7 +116,7 @@ export default function RegisterPage() {
               />
             </FormField>
 
-            <Button type="submit" className="h-10 w-full bg-violet-600 text-white hover:bg-violet-500" disabled={form.formState.isSubmitting}>
+            <Button type="submit" className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
               {form.formState.isSubmitting ? "Creating account..." : "Create account"}
             </Button>
@@ -125,7 +125,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already registered?{" "}
-          <Link href="/login" className="font-medium text-violet-400 hover:text-violet-300">
+          <Link href="/login" className="font-medium text-primary hover:underline">
             Sign in
           </Link>
         </p>

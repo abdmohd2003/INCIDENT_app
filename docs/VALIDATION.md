@@ -28,3 +28,13 @@ Screenshots in `docs/screenshots` come from the real fictional application, not 
 - Production log rotation, bounded database connections/timeouts, secret scrubbing, and a shutdown deadline are configured.
 
 Remote GitHub checks are linked from the repository's Actions tab. Public HTTPS/DNS, host firewall rules, off-host backup retention, external uptime alerts, capacity testing, and a formal penetration test remain deployment/operator work. The repository does not claim an already-hosted public demo.
+
+## Tracelorn redesign verification
+
+The renamed interface passed the production-container browser journey on 10 December 2026, including its interactive walkthrough, Getting started guide, light/dark theme switch, incident search and clear, advanced filter disclosure, and modal navigation dismissal by keyboard. Overview, Incidents, and Getting started were checked at 320, 390, 768, 1024, and 1440 pixels with no document overflow. The original session, CSRF, viewer permissions, realtime, private notification receipts, search, logout, and deep-link assertions remain in the suite. No page exceptions were observed.
+
+Frontend type checking, strict lint, two redirect tests (seven assertions), and the optimized production container build passed. Screenshots in this repository were refreshed from that build. No new runtime dependency was added; the interface uses the installed Motion library and self-hosted Geist files with their license.
+
+A fresh evidence-only reviewer accepted the captured Investigate → Recover walkthrough transition at desktop size in normal and reduced-motion modes. Its scope was continuity, legibility, clipping, settled state, and reduced-motion differences. Capture overhead prevents claims about exact timing, frame rate, or performance on physical devices. The browser suite exercises the remaining walkthrough buttons.
+
+The Taste template gate is an additional design heuristic, not the application test suite. Its initial pass reported 24 findings, including fixed viewport-height sections/footer, required kit class names, a prescribed scattered-letter moment, and recognition of the hand-built preview. Some point to template assumptions rather than functional failures. The final gate output and any remaining findings are recorded in UI_REVIEW.md; no complete Taste-gate pass or full accessibility certification is claimed.

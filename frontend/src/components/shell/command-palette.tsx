@@ -26,7 +26,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         {incidents.isError && <p role="alert" className="p-4 text-sm text-muted-foreground">Incident search is unavailable. Open the incident list to try again.</p>}
         {Boolean(incidents.data?.data.length) && <CommandGroup heading="Incidents">{incidents.data?.data.map((incident) => <CommandItem key={incident.id} value={incident.id} onSelect={() => navigate(`/incidents/${incident.id}`)}><ShieldAlert /><span className="truncate">{incident.title}</span></CommandItem>)}</CommandGroup>}
         <CommandGroup heading="Navigation">
-          {[["Dashboard", "/dashboard"], ["Incidents", "/incidents"], ["Notifications", "/notifications"], ["Team", "/settings/team"]].filter(([label]) => label.toLowerCase().includes(search.toLowerCase())).map(([label, href]) => <CommandItem key={href} value={href} onSelect={() => navigate(href)}><ArrowRight />{label}</CommandItem>)}
+          {[["Overview", "/dashboard"], ["Incidents", "/incidents"], ["Notifications", "/notifications"], ["Team", "/settings/team"], ["Getting started", "/guide"]].filter(([label]) => label.toLowerCase().includes(search.toLowerCase())).map(([label, href]) => <CommandItem key={href} value={href} onSelect={() => navigate(href)}><ArrowRight />{label}</CommandItem>)}
           {can(["ADMIN", "RESPONDER"]) && <CommandItem onSelect={() => navigate("/incidents?create=1")}><Plus />Create incident</CommandItem>}
         </CommandGroup>
         {!search && <CommandGroup heading="Account"><CommandItem onSelect={() => { onOpenChange(false); void logout(); }}><LogOut />Log out</CommandItem></CommandGroup>}
