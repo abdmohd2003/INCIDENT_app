@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PROMPT_VERSION = "explain-v2";
+export const PROMPT_VERSION = "explain-v3";
 export const EXPLANATION_QUEUE = "incident-explanations";
 export const AI_WORKER_HEALTH_KEY = "health:ai-worker";
 
@@ -22,8 +22,10 @@ export type ExplanationSource = { incidentId: string; title: string; status: str
 export type ExplanationJob = { explanationId: string; workspaceId: string; source: ExplanationSource };
 export type StoredExplanation = { explanation: Explanation; evidence: Evidence[]; truncated: boolean; redacted?: boolean };
 
+export type AIValidationReason = "output_truncated" | "unfinished_response" | "empty_response" | "invalid_json" | "schema_mismatch" | "unknown_evidence" | "uncited_claim";
+
 export class AIProviderError extends Error {
-  constructor(public readonly code: string, public readonly retryable = false) {
+  constructor(public readonly code: string, public readonly retryable = false, public readonly reason?: AIValidationReason) {
     super(code);
     this.name = "AIProviderError";
   }
@@ -41,11 +43,11 @@ export const AI_ERROR_MESSAGES: Record<string, string> = {
 
 export function validateExplanation(value: unknown, source: ExplanationSource): Explanation {
   const parsed = explanationSchema.safeParse(value);
-  if (!parsed.success) throw new AIProviderError("AI_INVALID_OUTPUT");
+  if (!parsed.success) throw new AIProviderError("AI_INVALID_OUTPUT", false, "schema_mismatch");
   const validIds = new Set(source.evidence.map((item) => item.id));
   for (const fact of [parsed.data.summary, parsed.data.impact, ...parsed.data.developments]) {
-    if (fact.evidenceIds.some((id) => !validIds.has(id))) throw new AIProviderError("AI_INVALID_OUTPUT");
-    if (fact.evidenceIds.length === 0 && !/^not recorded\b/i.test(fact.text)) throw new AIProviderError("AI_INVALID_OUTPUT");
+    if (fact.evidenceIds.some((id) => !validIds.has(id))) throw new AIProviderError("AI_INVALID_OUTPUT", false, "unknown_evidence");
+    if (fact.evidenceIds.length === 0 && !/^not recorded\b/i.test(fact.text)) throw new AIProviderError("AI_INVALID_OUTPUT", false, "uncited_claim");
   }
   return parsed.data;
 }

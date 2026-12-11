@@ -46,6 +46,8 @@ const envSchema = z.object({
   OPENROUTER_API_KEY: optionalEnvironmentString,
   OPENROUTER_MAX_PROMPT_PRICE: z.coerce.number().finite().min(0).max(1000).default(0),
   OPENROUTER_MAX_COMPLETION_PRICE: z.coerce.number().finite().min(0).max(1000).default(0),
+  OPENROUTER_REASONING_EFFORT: z.preprocess((value) => value === "" ? undefined : value,
+    z.enum(["none", "minimal", "low", "medium", "high", "xhigh", "max"]).optional()),
   AI_MODEL: z.string().trim().min(1).default("openai/gpt-oss-120b"),
   AI_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(30_000),
   AI_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(5).default(1),

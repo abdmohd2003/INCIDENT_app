@@ -49,7 +49,7 @@ assert labels[prefix + ".tls"] == "true"
 assert labels[prefix + ".tls.certresolver"] == "letsencrypt"
 assert services["frontend"]["environment"]["APP_ORIGIN"].startswith("https://")
 assert not any("GROQ" in key or "OPENROUTER" in key or key.startswith("NEXT_PUBLIC_") for key in services["frontend"]["environment"])
-for key in ("AI_PROVIDER", "AI_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MAX_PROMPT_PRICE", "OPENROUTER_MAX_COMPLETION_PRICE", "AI_GLOBAL_DAILY_GENERATIONS"):
+for key in ("AI_PROVIDER", "AI_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MAX_PROMPT_PRICE", "OPENROUTER_MAX_COMPLETION_PRICE", "OPENROUTER_REASONING_EFFORT", "AI_GLOBAL_DAILY_GENERATIONS"):
     assert services["api"]["environment"][key] == services["ai-worker"]["environment"][key], f"API/worker mismatch: {key}"
 assert urlparse(services["frontend"]["environment"]["API_INTERNAL_URL"]).hostname == "tracelorn-preflight-internal-api"
 assert "tracelorn-preflight-internal-api" in services["api"]["networks"]["app"]["aliases"]

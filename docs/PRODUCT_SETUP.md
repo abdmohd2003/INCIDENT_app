@@ -28,6 +28,7 @@ OPENROUTER_API_KEY=your-private-openrouter-key
 AI_MODEL=meta/muse-ember-1.1:free
 OPENROUTER_MAX_PROMPT_PRICE=0
 OPENROUTER_MAX_COMPLETION_PRICE=0
+OPENROUTER_REASONING_EFFORT=low
 AI_WORKER_CONCURRENCY=1
 AI_DAILY_GENERATIONS=15
 AI_GLOBAL_DAILY_GENERATIONS=20
@@ -42,6 +43,10 @@ The adapter sends strict JSON Schema and `provider.require_parameters=true`, dis
 Each request is limited to 1,800 completion tokens and bounded evidence excerpts. Concurrent identical requests share one job and saved answers are reused. New issue content invalidates the old answer. Transient failures get at most two attempts; credit, quota, configuration and validation failures do not automatically retry. Quotas are per workspace plus a deployment-wide daily cap, shared across every organization using the account. The daily windows begin with their first reservation; they do not necessarily match OpenRouter's quota-reset time. Failed reservations/attempts can consume allowance. Defaults are deliberately conservative, not a guarantee of staying within an external account's quota.
 
 Recognizable credentials in free text are redacted before queueing and inference; redaction is best-effort. Review issue content before sending real confidential information to any external provider. API keys are never forwarded to the browser or included in issue prompts. Neither free inference nor Dokploy supplies hosting for the rest of the application.
+
+Muse Ember reports mandatory reasoning with a default effort of `max`. Set `OPENROUTER_REASONING_EFFORT=low` to leave room for the JSON answer within the unchanged 1,800-token total output limit. Reasoning tokens count against that same limit. Do not set `none` for models that require reasoning; leave the setting blank for models without this control. The metadata check also checks endpoint support for a configured reasoning parameter. See [OpenRouter reasoning controls](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens).
+
+If a smoke test fails with `AI_INVALID_OUTPUT`, it now prints a safe validation reason such as `output_truncated`, `schema_mismatch`, `unknown_evidence`, or `uncited_claim`. It does not print rejected provider text, prompts or keys. `output_truncated` means the model did not finish before its token limit; it must not be treated as a valid explanation. Recreate both API and AI worker after changing reasoning settings.
 
 ## 3. Start the local product
 

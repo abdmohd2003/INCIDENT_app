@@ -20,7 +20,7 @@ export const createExplanationProcessor = (fetcher: typeof fetch = fetch) => asy
     const explanation = await generateExplanation(job.data.source, {
       provider: env.AI_PROVIDER, model: record.model,
       apiKey: env.AI_PROVIDER === "openrouter" ? env.OPENROUTER_API_KEY : env.GROQ_API_KEY,
-      openRouterPolicy: { maxPromptPrice: env.OPENROUTER_MAX_PROMPT_PRICE, maxCompletionPrice: env.OPENROUTER_MAX_COMPLETION_PRICE },
+      openRouterPolicy: { maxPromptPrice: env.OPENROUTER_MAX_PROMPT_PRICE, maxCompletionPrice: env.OPENROUTER_MAX_COMPLETION_PRICE, reasoningEffort: env.OPENROUTER_REASONING_EFFORT },
       timeoutMs: env.AI_TIMEOUT_MS, mockScenario: env.AI_MOCK_SCENARIO, mockDelayMs: env.AI_MOCK_DELAY_MS,
     }, fetcher);
     await prisma.incidentExplanation.update({ where: { id: record.id }, data: {
@@ -30,6 +30,7 @@ export const createExplanationProcessor = (fetcher: typeof fetch = fetch) => asy
     logger.info({ explanationId: record.id, provider: record.provider, attempt: job.attemptsMade + 1 }, "Issue explanation saved");
   } catch (error) {
     const failure = error instanceof AIProviderError ? error : new AIProviderError("AI_UNAVAILABLE", true);
+    if (failure.reason) logger.warn({ explanationId: record.id, provider: record.provider, code: failure.code, reason: failure.reason }, "AI response rejected");
     const retry = failure.retryable && job.attemptsMade + 1 < (job.opts.attempts ?? 1);
     await prisma.incidentExplanation.update({ where: { id: record.id }, data: {
       status: retry ? "QUEUED" : "FAILED", errorCode: retry ? null : failure.code,

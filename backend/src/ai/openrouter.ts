@@ -5,6 +5,7 @@ export const OPENROUTER_API = "https://openrouter.ai/api/v1";
 export type OpenRouterPolicy = {
   maxPromptPrice: number;
   maxCompletionPrice: number;
+  reasoningEffort?: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 };
 
 // Pin a concrete model. Routers, online variants and plugins can change the model,
@@ -51,6 +52,7 @@ export async function checkOpenRouterModel(model: string, policy: OpenRouterPoli
       const completion = Number(endpoint.pricing?.completion ?? NaN) * 1_000_000;
       const request = Number(endpoint.pricing?.request ?? 0);
       return endpoint.status === 0 && Array.isArray(parameters) && parameters.includes("response_format") && parameters.includes("structured_outputs")
+        && (!policy.reasoningEffort || parameters.includes("reasoning"))
         && Number.isFinite(prompt) && prompt >= 0 && prompt <= policy.maxPromptPrice
         && Number.isFinite(completion) && completion >= 0 && completion <= policy.maxCompletionPrice
         && request === 0;
