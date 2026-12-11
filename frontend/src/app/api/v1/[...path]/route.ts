@@ -9,7 +9,7 @@ const failure = (status: number, message: string) => NextResponse.json({ message
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  if (!path.length || !["auth", "incidents", "users", "notifications"].includes(path[0])) return failure(404, "Route not found");
+  if (!path.length || !["auth", "incidents", "users", "notifications", "workspaces"].includes(path[0])) return failure(404, "Route not found");
   if (path.some((part) => !/^[a-zA-Z0-9_-]+$/.test(part))) return failure(400, "Invalid request path");
   if (mutationMethods.has(request.method)) {
     const expectedOrigin = process.env.APP_ORIGIN ?? request.nextUrl.origin;
@@ -50,10 +50,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const responseHeaders = new Headers(headers);
     const retryAfter = result.headers.get("retry-after");
     if (retryAfter) responseHeaders.set("Retry-After", retryAfter);
-    const authResponse = request.method === "POST" && ["auth/login", "auth/register", "auth/demo"].includes(route);
+    const authResponse = request.method === "POST" && (["auth/login", "auth/register", "auth/demo", "workspaces/invitations/accept"].includes(route) || /^workspaces\/c[a-z0-9]+\/switch$/.test(route));
     if (authResponse && result.ok) {
-      if (typeof data.token !== "string" || !data.user || !Number.isFinite(Date.parse(data.expiresAt))) return failure(502, "Invalid session response");
-      const response = NextResponse.json({ user: data.user, isDemo: data.isDemo, expiresAt: data.expiresAt }, { status: result.status, headers: responseHeaders });
+      if (typeof data.token !== "string" || !data.user || typeof data.workspace?.id !== "string" || typeof data.workspace?.name !== "string" || !Number.isFinite(Date.parse(data.expiresAt))) return failure(502, "Invalid session response");
+      const response = NextResponse.json({ user: data.user, workspace: data.workspace, isDemo: data.isDemo, expiresAt: data.expiresAt }, { status: result.status, headers: responseHeaders });
       response.cookies.set(cookieName, data.token, {
         httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/",
         expires: new Date(data.expiresAt),

@@ -20,16 +20,58 @@ model User {
   events            IncidentEvent[]   @relation("EventUser")
   notifications     Notification[]
   sessions          AuthSession[]
+  memberships       WorkspaceMember[]
+}
+
+model Workspace {
+  id            String            @id @default(cuid())
+  name          String
+  isDemo        Boolean           @default(false)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  members       WorkspaceMember[]
+  invitations   WorkspaceInvite[]
+  incidents     Incident[]
+  notifications Notification[]
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        Role      @default(VIEWER)
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions    AuthSession[]
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvite {
+  id          String    @id @default(cuid())
+  workspaceId String
+  email       String
+  role        Role      @default(VIEWER)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, expiresAt])
 }
 
 model AuthSession {
   id        String   @id @default(cuid())
   tokenHash String   @unique
   userId    String
+  workspaceId String
   isDemo    Boolean  @default(false)
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membership WorkspaceMember @relation(fields: [workspaceId, userId], references: [workspaceId, userId], onDelete: Cascade)
   receipts  NotificationReceipt[]
 
   @@index([expiresAt])
@@ -49,6 +91,8 @@ model NotificationReceipt {
 
 model Incident {
   id            String            @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   title         String
   description   String?
   severity      IncidentSeverity  @default(SEV3)
@@ -63,11 +107,44 @@ model Incident {
   comments      IncidentComment[]
   events        IncidentEvent[]   @relation("IncidentEvents")
   notifications Notification[]
+  explanations  IncidentExplanation[]
 
   @@index([status])
   @@index([severity])
   @@index([createdById])
   @@index([assignedToId])
+  @@index([createdAt])
+  @@index([resolvedAt])
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, status, severity])
+  @@index([workspaceId, resolvedAt])
+}
+
+model IncidentExplanation {
+  id            String            @id @default(cuid())
+  incidentId    String
+  sourceHash    String
+  provider      String
+  model         String
+  promptVersion String
+  status        ExplanationStatus @default(QUEUED)
+  result        Json?
+  errorCode     String?
+  generatedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  incident      Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, sourceHash, provider, model, promptVersion], map: "IncidentExplanation_source_key")
+  @@index([incidentId, createdAt])
+  @@index([updatedAt])
+}
+
+enum ExplanationStatus {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
 }
 
 model IncidentComment {
@@ -98,6 +175,8 @@ model IncidentEvent {
 
 model Notification {
   id        String           @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   type      NotificationType
   message   String
   isRead    Boolean          @default(false)
@@ -113,6 +192,7 @@ model Notification {
   @@index([userId, isRead])
   @@index([userId, createdAt])
   @@index([incidentId])
+  @@index([workspaceId, userId, createdAt])
 }
 
 enum Role {

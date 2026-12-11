@@ -107,7 +107,7 @@ export default function DashboardPage() {
           href="/incidents"
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          All incidents
+          All issues
           <ArrowUpRight className="size-4" />
         </Link>
       </header>
@@ -116,17 +116,17 @@ export default function DashboardPage() {
 
       {noIncidents && (
         <section className="min-w-0 rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
-          No incidents have been recorded yet. Create an incident to start
+          No issues have been recorded yet. Create an issue to start
           tracking response activity.
         </section>
       )}
 
       <section
-        aria-label="Incident statistics"
+        aria-label="Issue statistics"
         className="grid grid-cols-2 gap-3 xl:grid-cols-4"
       >
         <StatCard
-          label="Active incidents"
+          label="Active issues"
           value={data.active}
           icon={<Activity className="size-4" />}
         />
@@ -160,7 +160,7 @@ export default function DashboardPage() {
           </div>
           {data.topActive.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No active incidents.
+              No active issues.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -228,7 +228,7 @@ export default function DashboardPage() {
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.75fr)]">
         <div className="min-w-0 rounded-xl border border-rounded-xl border bg-card p-5 sm:p-5">
           <div className="mb-4">
-            <h2 className="font-semibold">Incidents · last 14 days</h2>
+            <h2 className="font-semibold">Issues · last 14 days</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Created per day (UTC)
             </p>
@@ -236,7 +236,7 @@ export default function DashboardPage() {
           <div
             className="h-64 w-full"
             role="img"
-            aria-label="Bar chart of incidents created over the last 14 days"
+            aria-label="Bar chart of issues created over the last 14 days"
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -285,7 +285,7 @@ export default function DashboardPage() {
                 />
                 <Bar
                   dataKey="count"
-                  name="Incidents"
+                  name="Issues"
                   fill="var(--primary)"
                   radius={[3, 3, 0, 0]}
                   maxBarSize={28}

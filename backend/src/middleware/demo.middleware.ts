@@ -7,6 +7,7 @@ export function protectDemo(req: Request, _res: Response, next: NextFunction) {
   const path = req.path.replace(/\/+$/, "");
   const sessionAction = req.method === "POST" && ["/auth/demo", "/auth/logout", "/auth/realtime-ticket"].includes(path);
   const receipt = req.method === "PATCH" && /^\/notifications\/c[a-z0-9]+\/read$/.test(path);
-  if (sessionAction || receipt) return next();
-  next(new HttpError(403, "DEMO_READ_ONLY", "This public demo is read-only. Incident data is preserved for every visitor."));
+  const explanation = req.method === "POST" && /^\/incidents\/c[a-z0-9]+\/explanation$/.test(path);
+  if (sessionAction || receipt || explanation) return next();
+  next(new HttpError(403, "DEMO_READ_ONLY", "This public demo is read-only. Issue data is preserved for every visitor."));
 }

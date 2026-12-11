@@ -1,0 +1,45 @@
+# Local verification only: adds source builds, loopback test ports and a Traefik test ingress.
+# Never add this file to a public Dokploy deployment.
+services:
+  prepare:
+    build: { context: ./backend, target: maintenance }
+  api:
+    build: { context: ./backend, target: runtime }
+    labels:
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.tls.certresolver="
+  ai-worker:
+    build: { context: ./backend, target: runtime }
+  worker:
+    build: { context: ./backend, target: runtime }
+  frontend:
+    build:
+      context: ./frontend
+      target: runtime
+      args:
+        NEXT_PUBLIC_SOCKET_URL: ""
+        NEXT_PUBLIC_API_URL: /api/v1
+        NEXT_PUBLIC_REALTIME_ENABLED: "true"
+    labels:
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.tls.certresolver="
+  postgres:
+    ports: ["127.0.0.1:${DOKPLOY_TEST_PG_PORT:-15433}:5432"]
+  redis:
+    ports: ["127.0.0.1:${DOKPLOY_TEST_REDIS_PORT:-16380}:6379"]
+  test-ingress:
+    image: traefik:v3
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME:-tracelorn}`)
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --log.level=ERROR
+    ports:
+      - "127.0.0.1:${DOKPLOY_TEST_HTTP_PORT:-13000}:80"
+      - "127.0.0.1:${DOKPLOY_TEST_HTTPS_PORT:-13443}:443"
+    volumes: [/var/run/docker.sock:/var/run/docker.sock:ro]
+    networks: [edge]

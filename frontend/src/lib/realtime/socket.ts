@@ -10,7 +10,8 @@ export const getConnectionStatus = () => connectionState;
 export const subscribeConnection = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export function getSocket() {
   if (!socket) {
-    const url = process.env.NEXT_PUBLIC_SOCKET_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+    // An empty override uses the browser origin, allowing one portable image for Dokploy.
+    const url = process.env.NEXT_PUBLIC_SOCKET_URL || window.location.origin;
     const origin = new URL(url, window.location.origin).origin;
     socket = io(origin, {
       autoConnect: false, transports: ["websocket"],

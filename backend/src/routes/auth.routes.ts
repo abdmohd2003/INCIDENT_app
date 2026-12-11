@@ -19,9 +19,9 @@ router.post("/demo", loginRateLimit, async (_req, res) => { res.status(201).json
 router.get("/session", authenticate, async (req, res) => {
   const session = await prisma.authSession.findUniqueOrThrow({
     where: { id: req.user!.sessionId },
-    include: { user: { select: { id: true, name: true, email: true, role: true } } },
+    include: { user: { select: { id: true, name: true, email: true } }, membership: { include: { workspace: { select: { id: true, name: true } } } } },
   });
-  res.json({ user: session.user, isDemo: session.isDemo, expiresAt: session.expiresAt.toISOString() });
+  res.json({ user: { ...session.user, role: session.membership.role }, workspace: session.membership.workspace, isDemo: session.isDemo, expiresAt: session.expiresAt.toISOString() });
 });
 router.post("/realtime-ticket", authenticate, async (req, res) => {
   res.json(await createRealtimeTicket(req.user!.sessionId));

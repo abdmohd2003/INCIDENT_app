@@ -8,7 +8,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { DemoEntryButton } from "@/components/demo/entry-button";
+import { DemoEntryButton, HomeAccessNote } from "@/components/demo/entry-button";
 import { ResponsePreview } from "@/components/demo/response-preview";
 import { SOURCE_URL } from "@/lib/project";
 import styles from "./page.module.css";
@@ -33,9 +33,9 @@ export default function Home() {
           <section className={styles.hero} aria-labelledby="hero-title">
             <div className={styles.intro}>
               <h1 id="hero-title">
-                Incident response.
+                Issue response.
                 <br />
-                From outage
+                From report
                 <br />
                 to <span>resolved.</span>
               </h1>
@@ -51,7 +51,7 @@ export default function Home() {
                 </a>
               </div>
               <p className={styles.caption}>
-                <Check size={15} /> No signup · Read-only demo · Fictional data
+                <Check size={15} /> <HomeAccessNote />
               </p>
             </div>
             <ResponsePreview />
@@ -64,7 +64,7 @@ export default function Home() {
             <div className={styles.sectionHeading}>
               <h2 id="engineering-title">A response you can follow</h2>
               <p>
-                New to incident management? An incident is a service problem
+                New to issue management? An issue is a problem
                 that needs a coordinated response. Start with one checkout
                 outage and follow the team through recovery.
               </p>
@@ -130,7 +130,7 @@ export default function Home() {
                   <GitBranch size={18} /> Auditable changes
                 </dt>
                 <dd>
-                  Incident changes and timeline entries are saved together in
+                  Issue changes and timeline entries are saved together in
                   one database transaction.
                 </dd>
               </div>
@@ -148,7 +148,7 @@ export default function Home() {
         </main>
         <footer className={styles.footer}>
           <p>Designed and built by Abdullah Mohammed</p>
-          <span>Tracelorn · Incident response workspace</span>
+          <span>Tracelorn · Issue response workspace</span>
         </footer>
       </div>
     </div>

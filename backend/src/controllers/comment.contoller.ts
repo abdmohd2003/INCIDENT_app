@@ -16,6 +16,7 @@ export const addComment = async (
             String(req.params.id),
             req.user!.id,
             content,
+            req.user!.workspaceId,
         );
 
         return res.status(201).json({
@@ -37,7 +38,7 @@ export const getComments = async (
 ) => {
   try {
     const comments = await getIncidentComments(
-      String(req.params.id)
+      String(req.params.id), req.user!.workspaceId
     );
 
     return res.status(200).json({

@@ -5,18 +5,24 @@ import { HttpError } from "../lib/http-error.js";
 import { env } from "../config/env.js";
 import { DEMO_VIEWER_ID } from "../demo/constants.js";
 import { assertDemoDataset } from "../demo/dataset.js";
+import { consumeInvitation } from "./workspace.service.js";
 
-export async function registerUser(name: string, email: string, password: string) {
-  if (env.DEMO_MODE || !env.REGISTRATION_ENABLED) {
-    throw new HttpError(403, "REGISTRATION_DISABLED", "Registration is disabled. Explore the public demo instead.");
+export async function registerUser(name: string, email: string, password: string, options: { workspaceName?: string; inviteToken?: string } = {}) {
+  if (env.DEMO_MODE || (!env.REGISTRATION_ENABLED && !options.inviteToken)) {
+    throw new HttpError(403, "REGISTRATION_DISABLED", "Account creation requires a workspace invitation.");
   }
   const normalizedEmail = email.trim().toLowerCase();
   const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
   if (existingUser) throw new HttpError(409, "USER_ALREADY_EXISTS", "An account with this email already exists");
-  const user = await prisma.user.create({
-    data: { name, email: normalizedEmail, passwordHash: await bcrypt.hash(password, 12), role: "VIEWER" },
+  const passwordHash = await bcrypt.hash(password, 12);
+  const { user, workspaceId } = await prisma.$transaction(async (tx) => {
+    // Global User.role is retained for old data only; membership controls access.
+    const user = await tx.user.create({ data: { name, email: normalizedEmail, passwordHash, role: "VIEWER" } });
+    const workspaceId = options.inviteToken ? await consumeInvitation(tx, options.inviteToken, normalizedEmail, user.id)
+      : (await tx.workspace.create({ data: { name: options.workspaceName ?? `${name}'s workspace`, members: { create: { userId: user.id, role: "ADMIN" } } } })).id;
+    return { user, workspaceId };
   });
-  return createSession(user.id);
+  return createSession(user.id, false, workspaceId);
 }
 
 export async function loginUser(email: string, password: string) {
@@ -25,7 +31,14 @@ export async function loginUser(email: string, password: string) {
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new HttpError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
-  return createSession(user.id);
+  // An existing account removed from its last team can still sign in and accept
+  // another invitation, without recovering access to the team that removed it.
+  const workspaceId = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
+    const membership = await tx.workspaceMember.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
+    return membership?.workspaceId ?? (await tx.workspace.create({ data: { name: `${user.name}'s workspace`, members: { create: { userId: user.id, role: "ADMIN" } } } })).id;
+  });
+  return createSession(user.id, false, workspaceId);
 }
 
 export async function enterDemo() {

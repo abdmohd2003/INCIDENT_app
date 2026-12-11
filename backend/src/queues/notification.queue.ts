@@ -11,12 +11,16 @@ import {
 export { NOTIFICATION_QUEUE_NAME } from "./notification.types.js";
 export type { NotificationEmailJobData } from "./notification.types.js";
 
-export const notificationQueue = new Queue<NotificationEmailJobData>(
+let queue: Queue<NotificationEmailJobData> | undefined;
+
+export function getNotificationQueue() {
+  if (queue) return queue;
+  queue = new Queue<NotificationEmailJobData>(
   NOTIFICATION_QUEUE_NAME,
   {
     connection: {
       url: getRedisUrl(),
-      maxRetriesPerRequest: 20,
+      maxRetriesPerRequest: 1,
       enableOfflineQueue: false,
     },
     prefix: redisPrefix,
@@ -28,24 +32,30 @@ export const notificationQueue = new Queue<NotificationEmailJobData>(
       },
       removeOnComplete: {
         age: 60 * 60,
-        count: 1000,
+        count: env.QUEUE_HISTORY_COUNT,
       },
       removeOnFail: {
         age: 24 * 60 * 60,
-        count: 5000,
+        count: env.QUEUE_HISTORY_COUNT,
       },
     },
   },
-);
-
-notificationQueue.on("error", (error) => {
+  );
+  queue.on("error", (error) => {
   logger.error({ err: error }, "Notification queue error");
-});
+  });
+  return queue;
+}
+
+export async function closeNotificationQueue() {
+  await queue?.close();
+  queue = undefined;
+}
 
 export const enqueueNotificationEmail = async (
   data: NotificationEmailJobData,
 ) => {
-  return notificationQueue.add("send-notification-email", data, {
+  return getNotificationQueue().add("send-notification-email", data, {
     jobId: `notification-${data.notificationId}`,
   });
 };

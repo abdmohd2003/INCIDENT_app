@@ -15,7 +15,7 @@ export const updateIncidentBodySchema = z.object({
   description: z.string().trim().max(10_000).optional(),
   severity: z.enum(["SEV1", "SEV2", "SEV3", "SEV4"]).optional(),
 }).refine((value) => Object.keys(value).length > 0, {
-  message: "At least one incident field must be provided",
+  message: "At least one issue field must be provided",
 });
 
 export const incidentStatusBodySchema = z.object({
@@ -37,7 +37,9 @@ export const userIdParamsSchema = z.object({
 export const registerBodySchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(254),
-  password: z.string().min(8).max(128),
+  password: z.string().min(12).max(72).refine((value) => Buffer.byteLength(value, "utf8") <= 72, "Password must be at most 72 UTF-8 bytes"),
+  workspaceName: z.string().trim().min(1).max(100).optional(),
+  inviteToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
 });
 
 export const loginBodySchema = z.object({

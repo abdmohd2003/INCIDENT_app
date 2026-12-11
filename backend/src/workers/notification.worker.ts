@@ -52,11 +52,11 @@ const worker = new Worker<NotificationEmailJobData>(
     concurrency,
     removeOnComplete: {
       age: 60 * 60,
-      count: 1000,
+      count: env.QUEUE_HISTORY_COUNT,
     },
     removeOnFail: {
       age: 24 * 60 * 60,
-      count: 5000,
+      count: env.QUEUE_HISTORY_COUNT,
     },
   },
 );

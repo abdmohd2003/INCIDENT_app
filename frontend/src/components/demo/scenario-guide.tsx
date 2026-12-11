@@ -25,7 +25,7 @@ export function ScenarioGuide() {
             href="/guide"
             className="mt-3 inline-block text-sm text-primary hover:underline"
           >
-            Learn the basics of incident response
+            Learn the basics of issue response
           </Link>
         </div>
       </div>

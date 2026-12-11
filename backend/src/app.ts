@@ -13,6 +13,7 @@ import incidentRoutes from "./routes/incident.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import workspaceRoutes from "./routes/workspace.routes.js";
 import { HttpError } from "./lib/http-error.js";
 import { protectDemo } from "./middleware/demo.middleware.js";
 import { requireProxy } from "./middleware/proxy.middleware.js";
@@ -41,7 +42,7 @@ app.use(
 app.use(express.json({ limit: "1mb", strict: true }));
 
 app.get("/", (_req, res) => {
-  res.json({ message: "Incident Management API is running" });
+  res.json({ message: "Issue Management API is running" });
 });
 
 app.get("/health", live);
@@ -56,6 +57,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", commentRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/workspaces", workspaceRoutes);
 
 app.use(errorHandler);
 

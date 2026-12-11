@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcrypt";
 import type { PrismaClient, IncidentStatus, IncidentSeverity } from "@prisma/client";
-import { DEMO_VIEWER_ID, DEMO_INCIDENT_ID } from "./constants.js";
+import { DEMO_VIEWER_ID, DEMO_INCIDENT_ID, DEMO_WORKSPACE_ID } from "./constants.js";
 import { assertDemoDataset } from "./dataset.js";
 
 const id = (number: number) => `c${String(number).padStart(24, "0")}`;
@@ -34,16 +34,18 @@ export async function seedDemo(db: PrismaClient, now = new Date()) {
     { title: "Analytics export delayed", severity: "SEV4", status: "RESOLVED", age: 17300, duration: 18 },
   ];
   await db.$transaction(async (tx) => {
+    await tx.workspace.upsert({ where: { id: DEMO_WORKSPACE_ID }, create: { id: DEMO_WORKSPACE_ID, name: "Commerce workspace", isDemo: true }, update: { name: "Commerce workspace", isDemo: true } });
     for (const user of users) {
       await tx.user.upsert({ where: { id: user.id }, create: { ...user, passwordHash }, update: { ...user, passwordHash } });
+      await tx.workspaceMember.upsert({ where: { workspaceId_userId: { workspaceId: DEMO_WORKSPACE_ID, userId: user.id } }, create: { workspaceId: DEMO_WORKSPACE_ID, userId: user.id, role: user.role }, update: { role: user.role } });
     }
     for (const [index, fixture] of fixtures.entries()) {
       const incidentId = id(101 + index);
       const data = {
-        title: fixture.title,
+        title: fixture.title, workspaceId: DEMO_WORKSPACE_ID,
         description: index === 0
-          ? "Checkout error rate reached 18% immediately after payment service v2.8.1 was deployed. Responders correlated the change, rolled back the release, and verified recovery. This is a fictional incident for the guided demo."
-          : "Fictional incident in the Signal commerce platform. The team is tracking impact, investigating contributing factors, and recording response decisions here.",
+          ? "Checkout error rate reached 18% immediately after payment service v2.8.1 was deployed. Responders correlated the change, rolled back the release, and verified recovery. This is a fictional issue for the guided demo."
+          : "Fictional issue in the Signal commerce platform. The team is tracking impact, investigating contributing factors, and recording response decisions here.",
         severity: fixture.severity, status: fixture.status,
         createdById: id(2), assignedToId: index % 2 ? id(4) : id(3),
         createdAt: at(fixture.age),
@@ -53,12 +55,12 @@ export async function seedDemo(db: PrismaClient, now = new Date()) {
       await tx.incident.upsert({ where: { id: incidentId }, create: { id: incidentId, ...data }, update: data });
       await tx.incidentEvent.upsert({
         where: { id: id(1001 + index) },
-        create: { id: id(1001 + index), incidentId, type: "CREATED", message: "Incident declared and impact assessment started", userId: id(2), createdAt: at(fixture.age) },
+        create: { id: id(1001 + index), incidentId, type: "CREATED", message: "Issue declared and impact assessment started", userId: id(2), createdAt: at(fixture.age) },
         update: { createdAt: at(fixture.age) },
       });
     }
     const events = [
-      { offset: 178, type: "ASSIGNED" as const, message: "Sam Chen assigned as incident responder", userId: id(2) },
+      { offset: 178, type: "ASSIGNED" as const, message: "Sam Chen assigned as issue responder", userId: id(2) },
       { offset: 175, type: "STATUS_CHANGED" as const, message: "Investigation started: checkout error rate at 18%", userId: id(3) },
       { offset: 166, type: "COMMENT_ADDED" as const, message: "Correlated errors with payment service v2.8.1 deployment", userId: id(4) },
       { offset: 160, type: "STATUS_CHANGED" as const, message: "Mitigation started: rollback approved", userId: id(3) },
@@ -79,10 +81,10 @@ export async function seedDemo(db: PrismaClient, now = new Date()) {
     }
     for (const [index, message] of [
       "Checkout errors resolved after the payment service rollback.",
-      "Sam added a response note to the checkout incident.",
+      "Sam added a response note to the checkout issue.",
       "Public API latency is being mitigated by the response team.",
     ].entries()) {
-      const data = { userId: DEMO_VIEWER_ID, incidentId: index === 2 ? id(103) : DEMO_INCIDENT_ID,
+      const data = { workspaceId: DEMO_WORKSPACE_ID, userId: DEMO_VIEWER_ID, incidentId: index === 2 ? id(103) : DEMO_INCIDENT_ID,
         type: index === 1 ? "INCIDENT_COMMENT_ADDED" as const : "INCIDENT_STATUS_CHANGED" as const,
         message, isRead: index === 2, createdAt: at(8 + index * 12) };
       await tx.notification.upsert({ where: { id: id(4001 + index) }, create: { id: id(4001 + index), ...data }, update: data });

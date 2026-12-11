@@ -75,10 +75,10 @@ export function IncidentFormDialog({
     try {
       if (mode === "create") {
         await createMutation.mutateAsync(input);
-        toast.success("Incident created.");
+        toast.success("Issue created.");
       } else if (incident) {
         await updateMutation.mutateAsync(input);
-        toast.success("Incident updated.");
+        toast.success("Issue updated.");
       } else {
         return;
       }
@@ -90,13 +90,13 @@ export function IncidentFormDialog({
       toast.error(
         error instanceof Error
           ? error.message
-          : `Failed to ${mode} incident.`,
+          : `Failed to ${mode} issue.`,
       );
     }
   });
 
   const pending = mutation.isPending;
-  const title = mode === "create" ? "Create incident" : "Edit incident";
+  const title = mode === "create" ? "Create issue" : "Edit issue";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -105,8 +105,8 @@ export function IncidentFormDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Record an incident for the response team."
-              : "Update the incident title, description, or severity."}
+              ? "Record an issue for the response team."
+              : "Update the issue title, description, or severity."}
           </DialogDescription>
         </DialogHeader>
 
@@ -171,7 +171,7 @@ export function IncidentFormDialog({
             </Button>
             <Button type="submit" disabled={pending}>
               {pending && <Loader2 className="animate-spin" />}
-              {mode === "create" ? "Create incident" : "Save changes"}
+              {mode === "create" ? "Create issue" : "Save changes"}
             </Button>
           </DialogFooter>
         </form>

@@ -63,7 +63,7 @@ export default function ProtectedLayout({
         {isDemo && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 px-4 py-3 text-xs text-muted-foreground lg:ml-60">
             <p>
-              Public demo · Fictional incidents. Explore freely; incident data
+              Public demo · Fictional issues. Explore freely; issue data
               is read-only.
             </p>
             <Link href="/guide" className="text-primary hover:underline">

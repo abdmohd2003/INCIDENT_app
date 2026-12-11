@@ -7,9 +7,9 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: { default: "Tracelorn | Incident response workspace", template: "%s | Tracelorn" },
-  description: "Explore a fictional incident response workspace with role permissions, realtime updates, comments, and an auditable response timeline.",
-  openGraph: { title: "Tracelorn", description: "A full-stack incident response project. Explore the public demo without an account.", type: "website" },
+  title: { default: "Tracelorn | Issue response workspace", template: "%s | Tracelorn" },
+  description: "Track operational issues in private team workspaces, with roles, realtime updates, evidence-linked AI explanations, and an auditable response history.",
+  openGraph: { title: "Tracelorn", description: "Private workspaces for issues, people, and response decisions.", type: "website" },
 };
 
 export default function RootLayout({

@@ -2,7 +2,7 @@
 
 [![Verify application](https://github.com/abdmohd2003/INCIDENT_app/actions/workflows/ci.yml/badge.svg?branch=codex%2Frecruiter-demo)](https://github.com/abdmohd2003/INCIDENT_app/actions/workflows/ci.yml)
 
-A full-stack incident response workspace for tracking ownership, investigation, recovery, and the decisions made along the way.
+A workspace for tracking operational issues, ownership, investigation, recovery, and response decisions. Use one private workspace for an internal team or separate workspaces for independent organizations. Start with the [product and OpenRouter setup](docs/PRODUCT_SETUP.md).
 
 The public demo uses fictional data and one-click VIEWER access. Visitors can explore the dashboard, search incidents, follow a resolved checkout outage, read comments and timeline events, inspect team roles, and manage their own notification read states. Incident data is read-only, registration is disabled, and demo mode cannot send email.
 
@@ -12,8 +12,8 @@ The public demo uses fictional data and one-click VIEWER access. Visitors can ex
 
 ## What is implemented
 
-- Incident creation, editing, assignment, forward status transitions, and audited reopening for authorized workspace users.
-- Comments and incident timeline entries written with their parent operation in database transactions.
+- Issue creation, editing, assignment, forward status transitions, and audited reopening for authorized workspace users.
+- Comments and issue timeline entries written with their parent operation in database transactions.
 - Conditional status/reopen updates reject competing changes without duplicating audit events; assignment requires an eligible responder.
 - Search, filters, sorting, pagination, dashboard statistics, and a guided fictional response.
 - Socket.IO update signals, cache invalidation, reconnect refetching, and visible connection state.
@@ -21,6 +21,8 @@ The public demo uses fictional data and one-click VIEWER access. Visitors can ex
 - Opaque, revocable database sessions; HttpOnly browser cookies; same-origin mutation checks; single-use realtime tickets.
 - Paginated notifications with session-private read receipts and a team directory.
 - Optional BullMQ/SMTP assignment delivery, retries, worker heartbeat, health checks, redacted logs, Prometheus metrics, and optional Sentry.
+- Optional “Explain this issue” panel with a dedicated AI queue/worker, cited source excerpts, saved results, stale-data detection, deterministic mocks, Groq and OpenRouter adapters, and privacy/price routing controls.
+- Private organization workspaces, membership roles, single-use invitations and session switching, with scoped data, realtime broadcasts and AI budgets. A single team uses one workspace; separate organizations use separate workspaces.
 - Real database/WebSocket integration tests, a desktop/mobile browser journey, production containers, and GitHub CI.
 
 ## Architecture
@@ -32,8 +34,11 @@ flowchart LR
     API --> DB[(PostgreSQL)]
     Browser -->|single-use ticket| Socket[Socket.IO on the API]
     API --> Queue[(Redis / BullMQ)]
-    Queue --> Worker[Notification worker]
+    Queue --> Worker[Optional notification worker]
     Worker -->|disabled in public demo| SMTP[SMTP]
+    Queue --> AIWorker[AI explanation worker]
+    AIWorker -->|mock or hosted API| AI[Groq or OpenRouter]
+    AIWorker -->|saved explanations| DB
 ```
 
 The browser never receives the persistent API bearer credential. The Next.js proxy keeps it in an HttpOnly cookie and forwards it server-to-server. PostgreSQL stores only its hash. HTTP requests check current session expiry and user role; logout revokes the session and disconnects its sockets. Realtime tickets expire after 30 seconds and can be consumed once.
@@ -41,6 +46,8 @@ The browser never receives the persistent API bearer credential. The Next.js pro
 Realtime events are invalidation hints: the API remains canonical, and reconnecting browsers refetch. Assignment email is currently best-effort after the database transaction; it does not yet have a transactional outbox. See [architecture decisions and limits](docs/ARCHITECTURE.md).
 
 ## Run the complete demo locally
+
+For the writable product with private workspaces and OpenRouter, follow [product setup](docs/PRODUCT_SETUP.md). Use a separate database and Compose project from the demo. Product mode creates empty workspaces and does not seed fictional records. The interface uses **Issue**; existing API paths stay compatible.
 
 Requires Docker Desktop/Engine with Compose. Use a separate Compose project so the fictional demo has its own volumes.
 
@@ -91,6 +98,8 @@ The browser's HTTP calls always use `/api/v1` on the frontend. `API_INTERNAL_URL
 
 ## Verification
 
+To enable and test incident explanations locally without an API key, see [AI local testing](docs/AI_LOCAL_TESTING.md). The AI Compose overlay defaults to mocks and does not deploy publicly.
+
 Frontend:
 
 ```sh
@@ -118,6 +127,8 @@ Run it only against a dedicated fictional demo. CI also runs this journey agains
 
 ## Public hosting
 
+For a small VM managed by self-hosted Dokploy, see the [Dokploy resource profile and guide](docs/DOKPLOY.md). It uses prebuilt images, private databases, optional workers, one HTTPS origin, and a 1,792 MiB combined steady-service memory ceiling with AI. It does not deploy the app.
+
 The repository contains a production Compose overlay and an optional Caddy HTTPS ingress. Public release needs a host, domain/DNS, independent secrets, durable storage, backups, and monitoring. No public deployment URL is claimed until that release is actually performed. Follow [the deployment guide](docs/DEPLOYMENT.md).
 
-Current boundaries: a single shared fictional workspace, one API instance, no tenant isolation or paging service, and no exactly-once email guarantee. Optional writable sandboxes, an outbox, and post-incident reviews are future work in [the roadmap](docs/RECRUITER_DEMO_PLAN.md).
+Current boundaries: one API instance, no paging service, billing, SSO, self-service account recovery or email verification for unrestricted signup, and no exactly-once email guarantee. Private workspaces have application-enforced isolation and scoped roles; a controlled invitation-only rollout is the supported starting point. Actual host capacity, backups/restoration and live-model quality must be verified before a public production launch. Earlier demo-specific plans remain in [the roadmap](docs/RECRUITER_DEMO_PLAN.md).

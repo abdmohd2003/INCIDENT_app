@@ -9,7 +9,7 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   }
   try {
     const session = await findSession(authorization.slice(7));
-    req.user = { id: session.user.id, role: session.user.role, sessionId: session.id, isDemo: session.isDemo };
+    req.user = { id: session.user.id, role: session.user.role, workspaceId: session.workspaceId, sessionId: session.id, isDemo: session.isDemo };
     next();
   } catch (error) {
     next(error);

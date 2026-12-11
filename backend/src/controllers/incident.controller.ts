@@ -17,7 +17,7 @@ export const createIncidentController = async (
     next:NextFunction 
 ) =>{
     try{
-        const incident = await createIncident(req.user!.id, req.body)
+        const incident = await createIncident(req.user!.id, req.body, req.user!.workspaceId)
         res.status(201).json(incident)
     } catch (error) {
         next(error)
@@ -27,13 +27,13 @@ export const createIncidentController = async (
 
 
 export const getIncidentsController = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
     const result = await getIncidents(
-      res.locals.validatedQuery
+      res.locals.validatedQuery, req.user!.workspaceId
     );
 
     return res.status(200).json({
@@ -55,9 +55,9 @@ export const getIncidentByIdController = async (
   try {
     const id = String(req.params.id);
 
-    const incident = await getIncidentById(id);
+    const incident = await getIncidentById(id, req.user!.workspaceId);
     if (!incident) {
-      throw new HttpError(404, "INCIDENT_NOT_FOUND", "Incident not found");
+      throw new HttpError(404, "INCIDENT_NOT_FOUND", "Issue not found");
     }
 
     res.json(incident);
@@ -77,7 +77,7 @@ export const updateIncidentController = async(
         const id = String(req.params.id);
         const updateData = req.body;
 
-        const incident = await updateIncident(id, req.user!.id, updateData);
+        const incident = await updateIncident(id, req.user!.id, updateData, req.user!.workspaceId);
 
         res.json(incident);
     } catch (error) {
@@ -96,10 +96,10 @@ export const changeIncedentStatus = async (
         const incident = await transitionIncidentStatus(
             String(req.params.id),
             status,
-            req.user!.id
+            req.user!.id, req.user!.workspaceId
         );
         return res.status(200).json({
-            message:"incident status updated",
+            message:"issue status updated",
             incident
         });
 
@@ -122,10 +122,10 @@ export const assignIncedentController = async(
         const incident = await assignIncident(
             String(req.params.id),
             userId,
-            req.user!.id 
+            req.user!.id, req.user!.workspaceId
         );
         return res.status(200).json({
-            message: "Incident assigned successfully",
+            message: "Issue assigned successfully",
             incident
         });
     } catch (error){
@@ -139,8 +139,8 @@ export const reopenIncidentController = async (
   next: NextFunction,
 ) => {
   try {
-    const incident = await reopenIncident(String(req.params.id), req.user!.id);
-    return res.status(200).json({ message: "Incident reopened successfully", incident });
+    const incident = await reopenIncident(String(req.params.id), req.user!.id, req.user!.workspaceId);
+    return res.status(200).json({ message: "Issue reopened successfully", incident });
   } catch (error) {
     next(error);
   }

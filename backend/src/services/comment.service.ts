@@ -5,17 +5,19 @@ import { HttpError } from "../lib/http-error.js";
 export const createComment = async(
     incidentId: string,
     userId : string,
-    content : string
+    content : string,
+    workspaceId: string,
 ) =>{
     const incident = await prisma.incident.findUnique({
         where:{
             id: incidentId,
+            workspaceId,
         },
 
     });
 
     if(!incident){
-        throw new HttpError(404, "INCIDENT_NOT_FOUND", "Incident not found");
+        throw new HttpError(404, "INCIDENT_NOT_FOUND", "Issue not found");
     }
 
     const comment = await prisma.$transaction(async(tx)=>{
@@ -50,6 +52,7 @@ export const createComment = async(
     });
 
     publishIncidentCommentAdded({
+        workspaceId,
         incidentId,
         userId,
         commentId: comment.id,
@@ -59,11 +62,14 @@ export const createComment = async(
 };
 
 export const getIncidentComments = async(
-    incidentId: string
+    incidentId: string,
+    workspaceId: string,
 ) =>{
+    if (!await prisma.incident.findUnique({ where: { id: incidentId, workspaceId }, select: { id: true } })) throw new HttpError(404, "INCIDENT_NOT_FOUND", "Issue not found");
     return prisma.incidentComment.findMany({
         where:{
             incidentId,
+            incident: { workspaceId },
         },
         include :{
             user:{

@@ -14,6 +14,7 @@ export const createNotification = async (
     message: string;
     userId: string;
     incidentId?: string;
+    workspaceId: string;
   },
   db: DbClient = prisma
 ) => {
@@ -23,6 +24,7 @@ export const createNotification = async (
       message: data.message,
       userId: data.userId,
       incidentId: data.incidentId,
+      workspaceId: data.workspaceId,
     },
   });
 };

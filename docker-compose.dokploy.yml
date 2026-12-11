@@ -1,0 +1,240 @@
+# Standalone Dokploy Compose deployment: do not merge with the local Compose files.
+# Images are built elsewhere. No host ports, Docker socket mounts, or source mounts.
+x-logging: &logging
+  driver: local
+  options: { max-size: "5m", max-file: "2" }
+
+x-app: &app
+  restart: unless-stopped
+  init: true
+  pids_limit: 128
+  logging: *logging
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  networks: [app]
+
+x-backend-env: &backend-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set a URL-safe database password}@${COMPOSE_PROJECT_NAME:-tracelorn}-db:5432/${POSTGRES_DB:-incident_demo}
+  DB_POOL_MAX: "3"
+  DB_POOL_IDLE_TIMEOUT_MS: "10000"
+  API_PROXY_SECRET: ${API_PROXY_SECRET:?Set a random 32+ character secret}
+  METRICS_TOKEN: ${METRICS_TOKEN:?Set a random 24+ character secret}
+  REDIS_URL: redis://${COMPOSE_PROJECT_NAME:-tracelorn}-redis:6379
+  REDIS_PREFIX: ${REDIS_PREFIX:-tracelorn}
+  DEMO_MODE: ${DEMO_MODE:-true}
+  REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+  SESSION_TTL_SECONDS: "3600"
+  CORS_ORIGINS: ${APP_ORIGIN:?Set the exact HTTPS app origin}
+  LOG_LEVEL: ${LOG_LEVEL:-warn}
+  QUEUE_HISTORY_COUNT: "100"
+  QUEUE_WORKER_CONCURRENCY: "1"
+  QUEUE_WORKER_REQUIRED: ${NOTIFICATION_EMAIL_ENABLED:-false}
+  NOTIFICATION_EMAIL_ENABLED: ${NOTIFICATION_EMAIL_ENABLED:-false}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+
+x-ai-env: &ai-env
+  AI_ENABLED: ${AI_ENABLED:-false}
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  OPENROUTER_MAX_PROMPT_PRICE: ${OPENROUTER_MAX_PROMPT_PRICE:-0}
+  OPENROUTER_MAX_COMPLETION_PRICE: ${OPENROUTER_MAX_COMPLETION_PRICE:-0}
+  AI_MODEL: ${AI_MODEL:-openai/gpt-oss-120b}
+  AI_TIMEOUT_MS: "30000"
+  AI_WORKER_CONCURRENCY: "1"
+  AI_RATE_LIMIT_POINTS: ${AI_RATE_LIMIT_POINTS:-2}
+  AI_DAILY_GENERATIONS: ${AI_DAILY_GENERATIONS:-20}
+  AI_GLOBAL_DAILY_GENERATIONS: ${AI_GLOBAL_DAILY_GENERATIONS:-20}
+  AI_RESULT_RETENTION_DAYS: "7"
+  AI_MOCK_SCENARIO: success
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 128
+    logging: *logging
+    command: ["postgres", "-c", "max_connections=40", "-c", "shared_buffers=64MB", "-c", "work_mem=4MB", "-c", "maintenance_work_mem=32MB", "-c", "effective_cache_size=256MB", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-incident_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-incident}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    networks:
+      app:
+        aliases: ["${COMPOSE_PROJECT_NAME:-tracelorn}-db"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      start_interval: 2s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25
+    pids_limit: 64
+    logging: *logging
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--save", "", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction", "--auto-aof-rewrite-min-size", "32mb"]
+    volumes: [redis-data:/data]
+    networks:
+      app:
+        aliases: ["${COMPOSE_PROJECT_NAME:-tracelorn}-redis"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      start_interval: 2s
+      retries: 5
+
+  prepare:
+    <<: *app
+    image: ${MAINTENANCE_IMAGE:?Set the maintenance image for this release}
+    restart: "no"
+    mem_limit: 512m
+    cpus: 0.75
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@${COMPOSE_PROJECT_NAME:-tracelorn}-db:5432/${POSTGRES_DB:-incident_demo}
+      DB_POOL_MAX: "1"
+      DEMO_MODE: ${DEMO_MODE:-true}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    image: ${BACKEND_IMAGE:?Set the backend image for this release}
+    mem_limit: 384m
+    cpus: 0.75
+    stop_grace_period: 20s
+    environment:
+      <<: [*backend-env, *ai-env]
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      RATE_LIMIT_POINTS: ${RATE_LIMIT_POINTS:-120}
+      LOGIN_RATE_LIMIT_POINTS: ${LOGIN_RATE_LIMIT_POINTS:-5}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SOCKET_MAX_CONNECTIONS: "100"
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    networks:
+      app:
+        aliases: ["${COMPOSE_PROJECT_NAME:-tracelorn}-internal-api"]
+      edge:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${DOKPLOY_NETWORK:-dokploy-network}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.rule=Host(`${APP_HOST:?Set the app hostname}`) && PathPrefix(`/socket.io`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.priority=100"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.tls=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.service=${COMPOSE_PROJECT_NAME:-tracelorn}-socket"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME:-tracelorn}-socket.loadbalancer.server.port=3000"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      start_interval: 2s
+      retries: 5
+
+  frontend:
+    <<: *app
+    image: ${FRONTEND_IMAGE:?Set the frontend image for this release}
+    mem_limit: 384m
+    cpus: 0.75
+    stop_grace_period: 20s
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3001"
+      API_INTERNAL_URL: http://${COMPOSE_PROJECT_NAME:-tracelorn}-internal-api:3000/api/v1
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?Set API_PROXY_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN}
+      TRUST_FRONTEND_PROXY: "true"
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [app, edge]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${DOKPLOY_NETWORK:-dokploy-network}"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.rule=Host(`${APP_HOST:?Set APP_HOST}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.priority=10"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.tls=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-web.service=${COMPOSE_PROJECT_NAME:-tracelorn}-web"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME:-tracelorn}-web.loadbalancer.server.port=3001"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-redirect.rule=Host(`${APP_HOST:?Set APP_HOST}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-redirect.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-redirect.service=${COMPOSE_PROJECT_NAME:-tracelorn}-web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME:-tracelorn}-redirect.middlewares=${COMPOSE_PROJECT_NAME:-tracelorn}-https"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-tracelorn}-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-tracelorn}-https.redirectscheme.permanent=true"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      start_interval: 2s
+      retries: 5
+
+  ai-worker:
+    <<: *app
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    profiles: [ai]
+    mem_limit: 256m
+    cpus: 0.50
+    stop_grace_period: 75s
+    command: ["bun", "dist/workers/explanation.worker.js"]
+    environment:
+      <<: [*backend-env, *ai-env]
+      DB_POOL_MAX: "2"
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bun", "-e", "import Redis from 'ioredis'; const r=new Redis(process.env.REDIS_URL,{maxRetriesPerRequest:1,retryStrategy:()=>null}); r.get(process.env.REDIS_PREFIX+':health:ai-worker').then(v=>r.quit().then(()=>process.exit(v==='1'?0:1))).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      start_interval: 2s
+      retries: 5
+
+  worker:
+    <<: *app
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    profiles: [email]
+    mem_limit: 192m
+    cpus: 0.25
+    stop_grace_period: 20s
+    command: ["bun", "dist/workers/notification.worker.js"]
+    environment:
+      <<: *backend-env
+    depends_on:
+      redis: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  app:
+  edge:
+    external: true
+    name: ${DOKPLOY_NETWORK:-dokploy-network}

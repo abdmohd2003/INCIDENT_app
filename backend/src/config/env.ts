@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 import { z } from "zod";
+import { isPinnedOpenRouterModel } from "../ai/openrouter.js";
 
 const optionalEnvironmentString = z.preprocess(
   (value) => (value === "" ? undefined : value),
@@ -36,6 +37,24 @@ const envSchema = z.object({
   QUEUE_BACKOFF_MS: z.coerce.number().int().min(100).default(2000),
   QUEUE_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(5),
   QUEUE_WORKER_REQUIRED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  QUEUE_HISTORY_COUNT: z.coerce.number().int().min(1).max(5000).default(100),
+  SOCKET_SESSION_RECHECK_MS: z.coerce.number().int().min(250).max(60_000).default(15_000),
+  SOCKET_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(1000).default(100),
+  AI_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  AI_PROVIDER: z.enum(["mock", "groq", "openrouter"]).default("mock"),
+  GROQ_API_KEY: optionalEnvironmentString,
+  OPENROUTER_API_KEY: optionalEnvironmentString,
+  OPENROUTER_MAX_PROMPT_PRICE: z.coerce.number().finite().min(0).max(1000).default(0),
+  OPENROUTER_MAX_COMPLETION_PRICE: z.coerce.number().finite().min(0).max(1000).default(0),
+  AI_MODEL: z.string().trim().min(1).default("openai/gpt-oss-120b"),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(100).max(60_000).default(30_000),
+  AI_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(5).default(1),
+  AI_RATE_LIMIT_POINTS: z.coerce.number().int().min(1).max(60).default(10),
+  AI_DAILY_GENERATIONS: z.coerce.number().int().min(1).max(10000).default(20),
+  AI_GLOBAL_DAILY_GENERATIONS: z.coerce.number().int().min(1).max(10000).default(20),
+  AI_RESULT_RETENTION_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  AI_MOCK_SCENARIO: z.enum(["success", "timeout", "rate_limit", "invalid_output", "unavailable"]).default("success"),
+  AI_MOCK_DELAY_MS: z.coerce.number().int().min(0).max(10_000).default(600),
   NOTIFICATION_EMAIL_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   SMTP_HOST: optionalEnvironmentString,
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(587),
@@ -52,6 +71,15 @@ if (!parsed.success) {
     .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
     .join("; ");
   throw new Error(`Invalid environment configuration: ${issues}`);
+}
+
+if (parsed.data.AI_ENABLED && parsed.data.AI_PROVIDER === "groq" && !parsed.data.GROQ_API_KEY) {
+  throw new Error("GROQ_API_KEY is required when AI_PROVIDER=groq and AI_ENABLED=true");
+}
+
+if (parsed.data.AI_ENABLED && parsed.data.AI_PROVIDER === "openrouter") {
+  if (!parsed.data.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is required when AI_PROVIDER=openrouter and AI_ENABLED=true");
+  if (!isPinnedOpenRouterModel(parsed.data.AI_MODEL)) throw new Error("OpenRouter requires a concrete AI_MODEL ID; automatic routers and online variants are not supported");
 }
 
 if (parsed.data.NODE_ENV === "production") {

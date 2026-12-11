@@ -42,10 +42,12 @@ REDIS_PREFIX=incident_test_local \
 NOTIFICATION_EMAIL_ENABLED=false \
 LOG_LEVEL=silent \
 RUN_INTEGRATION_TESTS=true \
-bun test
+bun run test
 ```
 
 Tests require a local host, a database name ending in `_test`, and a test Redis namespace. Without the explicit integration flag, the suite is skipped. It covers permissions, dedicated fixture protection, chronological/idempotent seeds, session revocation and expiry, per-session receipts, single-use tickets, and socket logout/expiry. CI provisions PostgreSQL 17 and Redis 7 for these tests.
+
+Incident explanations are disabled by default. Enable `AI_ENABLED=true`, use `AI_PROVIDER=mock` for zero-network testing, and start the separate processor with `bun run dev:ai-worker`. See [AI local testing](../docs/AI_LOCAL_TESTING.md) for the full Compose setup, failure scenarios, mock/live configuration, and integration/browser verification.
 
 ```sh
 bun run typecheck

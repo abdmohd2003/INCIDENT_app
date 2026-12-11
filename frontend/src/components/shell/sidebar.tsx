@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth/auth-context";
 const navigation = [
   {
     label: "Overview",
@@ -20,7 +21,7 @@ const navigation = [
     detail: "What needs attention",
   },
   {
-    label: "Incidents",
+    label: "Issues",
     href: "/incidents",
     icon: ShieldAlert,
     detail: "Issues and responses",
@@ -46,6 +47,7 @@ export function Sidebar({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  const { workspace, isDemo } = useAuth();
   return (
     <aside
       id={mobileOpen ? "mobile-workspace-navigation" : "workspace-navigation"}
@@ -67,10 +69,10 @@ export function Sidebar({
           <X size={18} />
         </button>
       </div>
-      <div className="mx-4 mb-7 rounded-lg border border-border bg-background px-3 py-3">
-        <p className="text-sm font-medium">Commerce workspace</p>
-        <p className="mt-1 text-xs text-muted-foreground">Incident response</p>
-      </div>
+      <Link href={isDemo ? "/settings/team" : "/settings/workspaces"} title={workspace?.name} onClick={onNavigate} className="mx-4 mb-7 block min-h-16 rounded-lg border border-border bg-background px-3 py-3 transition-colors hover:bg-muted">
+        <p className="truncate text-sm font-medium">{workspace?.name ?? "Your workspace"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{isDemo ? "Read-only demo" : "Switch or create a workspace"}</p>
+      </Link>
       <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3">
         {navigation.map((item) => {
           const Icon = item.icon;
@@ -109,16 +111,16 @@ export function Sidebar({
         </Link>
       </nav>
       <div className="m-4 rounded-lg bg-muted/60 p-4">
-        <p className="text-sm font-medium">Built by Abdullah</p>
+        <p className="text-sm font-medium">{isDemo ? "Built by Abdullah" : "Workspace access"}</p>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
-          A full-stack portfolio project, from response to recovery.
+          {isDemo ? "A full-stack portfolio project, from response to recovery." : "Invite your team and choose who can view, respond, or administer."}
         </p>
         <Link
-          href="/about"
+          href={isDemo ? "/about" : "/settings/team"}
           onClick={onNavigate}
           className="mt-3 inline-flex items-center gap-2 text-sm text-primary hover:underline"
         >
-          Engineering case study
+          {isDemo ? "Engineering case study" : "Manage your team"}
           <ArrowUpRight size={15} />
         </Link>
       </div>

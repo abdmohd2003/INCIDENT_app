@@ -8,7 +8,9 @@ import { closeSocket, initializeSocket } from "./realtime/socket.js";
 import { logger } from "./lib/logger.js";
 import { prisma } from "./lib/prisma.js";
 import { closeRateLimitRedis } from "./lib/redis.js";
-import { notificationQueue } from "./queues/notification.queue.js";
+import { closeNotificationQueue } from "./queues/notification.queue.js";
+import { closeExplanationQueue } from "./queues/explanation.queue.js";
+import { startMaintenance } from "./services/maintenance.service.js";
 
 const server = createServer(app);
 const activeResponses = new Set<ServerResponse>();
@@ -20,9 +22,10 @@ server.on("request", (_request, response) => {
   response.once("close", completed);
 });
 initializeSocket(server);
+const stopMaintenance = startMaintenance();
 
 server.listen(env.PORT, () => {
-  logger.info({ port: env.PORT }, "Incident API listening");
+  logger.info({ port: env.PORT }, "Issue API listening");
 });
 
 let shuttingDown = false;
@@ -30,6 +33,7 @@ let shuttingDown = false;
 const shutdown = async (signal: string) => {
   if (shuttingDown) return;
   shuttingDown = true;
+  stopMaintenance();
   logger.info({ signal }, "API shutdown started");
   const deadline = setTimeout(() => {
     logger.error("API shutdown exceeded its deadline");
@@ -55,7 +59,8 @@ const shutdown = async (signal: string) => {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     }
-    await notificationQueue.close();
+    await closeNotificationQueue();
+    await closeExplanationQueue();
     await closeRateLimitRedis();
     await prisma.$disconnect();
     logger.info("API shutdown complete");

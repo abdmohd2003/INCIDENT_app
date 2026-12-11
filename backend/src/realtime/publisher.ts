@@ -9,7 +9,7 @@ const publishIncidentEvent = (
   event: RealtimeEvent,
   payload: IncidentRealtimePayload,
 ) => {
-  getIO().emit(event, payload);
+  getIO().to(`workspace:${payload.workspaceId}`).emit(event, payload);
 };
 
 export const publishIncidentCreated = (payload: IncidentRealtimePayload) =>

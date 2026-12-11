@@ -7,7 +7,7 @@ export const getIncidentEventsController = async (
 	next: NextFunction,
 ) => {
 	try {
-		const events = await getIncidentEvents(String(req.params.id));
+		const events = await getIncidentEvents(String(req.params.id), req.user!.workspaceId);
 		return res.status(200).json({ events });
 	} catch (error) {
 		return next(error);

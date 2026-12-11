@@ -6,7 +6,7 @@ export const getUsers = async (
     res: Response
 ) => {
     try {
-        const users = await getAllUser();
+        const users = await getAllUser(req.user!.workspaceId);
 
         return res.status(200).json({
             users
@@ -34,7 +34,7 @@ export const getUser = async (
             });
         }
 
-        const user = await getUserById(id);
+        const user = await getUserById(id, req.user!.workspaceId);
 
         if (!user) {
             return res.status(404).json({

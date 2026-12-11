@@ -45,7 +45,7 @@ export default function NotificationsPage() {
             Notifications
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Updates from your incident response workspace.
+            Updates from your issue response workspace.
           </p>
         </div>
         <Button
@@ -148,7 +148,7 @@ export default function NotificationsPage() {
           <Bell className="mx-auto mb-4 size-6 text-muted-foreground" />
           <h2 className="font-medium">You’re all caught up</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            New incident updates will appear here.
+            New issue updates will appear here.
           </p>
         </div>
       )}

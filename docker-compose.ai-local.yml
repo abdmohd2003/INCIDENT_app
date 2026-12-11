@@ -1,0 +1,70 @@
+# Local AI testing only. Combine with docker-compose.yml (and optionally its production overlay).
+# Defaults to deterministic mocks: no API key, external requests, or model downloads.
+x-ai-settings: &ai-settings
+  AI_ENABLED: "true"
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  OPENROUTER_MAX_PROMPT_PRICE: ${OPENROUTER_MAX_PROMPT_PRICE:-0}
+  OPENROUTER_MAX_COMPLETION_PRICE: ${OPENROUTER_MAX_COMPLETION_PRICE:-0}
+  AI_MODEL: ${AI_MODEL:-openai/gpt-oss-120b}
+  AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-30000}
+  AI_WORKER_CONCURRENCY: ${AI_WORKER_CONCURRENCY:-1}
+  AI_RATE_LIMIT_POINTS: ${AI_RATE_LIMIT_POINTS:-10}
+  AI_DAILY_GENERATIONS: ${AI_DAILY_GENERATIONS:-20}
+  AI_GLOBAL_DAILY_GENERATIONS: ${AI_GLOBAL_DAILY_GENERATIONS:-20}
+  AI_RESULT_RETENTION_DAYS: ${AI_RESULT_RETENTION_DAYS:-7}
+  AI_MOCK_SCENARIO: ${AI_MOCK_SCENARIO:-success}
+  AI_MOCK_DELAY_MS: ${AI_MOCK_DELAY_MS:-600}
+
+services:
+  api:
+    environment:
+      <<: *ai-settings
+
+  ai-worker:
+    build:
+      context: ./backend
+      target: runtime
+    restart: unless-stopped
+    stop_grace_period: 75s
+    command: ["bun", "dist/workers/explanation.worker.js"]
+    environment:
+      <<: *ai-settings
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-incident}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-incident}
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?Set API_PROXY_SECRET}
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN}
+      REDIS_URL: redis://redis:6379
+      REDIS_PREFIX: ${REDIS_PREFIX:-incident}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      NOTIFICATION_EMAIL_ENABLED: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      demo-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - >-
+          import Redis from "ioredis";
+          const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1, retryStrategy: () => null });
+          redis.get(process.env.REDIS_PREFIX + ":health:ai-worker")
+            .then((value) => redis.quit().then(() => process.exit(value === "1" ? 0 : 1)))
+            .catch(() => process.exit(1));
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

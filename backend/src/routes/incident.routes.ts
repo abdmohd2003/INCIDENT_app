@@ -15,6 +15,7 @@ import {
 } from "../validation/incident.validation.js";
 import { getIncidentEventsController } from "../controllers/timeline.controller.js";
 import { getDashboardStatsController } from "../controllers/dashboard.controller.js";
+import { getExplanation, requestExplanation } from "../controllers/explanation.controller.js";
 
 import {
   changeIncedentStatus,
@@ -38,6 +39,8 @@ router.post(
 );
 router.get("/", validateQuery(getIncidentsQuerySchema), getIncidentsController);
 router.get("/stats", getDashboardStatsController);
+router.get("/:id/explanation", validateParams(incidentIdParamsSchema), getExplanation);
+router.post("/:id/explanation", validateParams(incidentIdParamsSchema), requestExplanation);
 router.get("/:id/events", validateParams(incidentIdParamsSchema), getIncidentEventsController);
 router.get("/:id", validateParams(incidentIdParamsSchema), getIncidentByIdController);
 router.put(

@@ -23,11 +23,11 @@ export default function AboutPage() {
         </header>
         <main className="max-w-3xl py-12 leading-relaxed sm:py-16">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            An incident response workspace, end to end.
+            An issue response workspace, end to end.
           </h1>
           <p className="mt-6 text-lg leading-8">
             A full-stack project by Abdullah Mohammed. The goal is to make
-            incident ownership, response decisions, and recovery visible in one
+            issue ownership, response decisions, and recovery visible in one
             place.
           </p>
           <section className="mt-12">
@@ -36,8 +36,8 @@ export default function AboutPage() {
             </h2>
             <p className="mt-4 leading-7">
               Next.js serves the interface and a same-origin API proxy. A
-              Bun/Express service owns authorization and incident changes.
-              PostgreSQL stores incidents, comments, sessions, and their
+              Bun/Express service owns authorization and issue changes.
+              PostgreSQL stores issues, comments, sessions, and their
               history. Socket.IO signals changes to connected clients; a
               separate BullMQ worker handles optional email delivery through
               Redis.
@@ -59,8 +59,8 @@ export default function AboutPage() {
                   Save the change and its history together
                 </dt>
                 <dd className="mt-2 leading-7">
-                  Incident operations use database transactions to write the
-                  incident and timeline event together. A failed transaction
+                  Issue operations use database transactions to write the
+                  issue and timeline event together. A failed transaction
                   leaves neither half committed.
                 </dd>
               </div>
@@ -90,7 +90,7 @@ export default function AboutPage() {
                   Give the public demo a small permission boundary
                 </dt>
                 <dd className="mt-2 leading-7">
-                  Visitors explore fictional incidents as viewers. Business-data
+                  Visitors explore fictional issues as viewers. Business-data
                   changes, registration, and outbound email are disabled.
                   Notification read states are isolated per session.
                 </dd>
@@ -110,7 +110,7 @@ export default function AboutPage() {
             <p className="mt-4 leading-7">
               This release targets a single shared workspace. Realtime
               broadcasting uses one API instance. Email dispatch remains
-              best-effort after the incident transaction; a transactional outbox
+              best-effort after the issue transaction; a transactional outbox
               is planned before claiming guaranteed delivery. This is a
               portfolio demo, with no advertised uptime or scale guarantee.
             </p>
@@ -129,7 +129,7 @@ export default function AboutPage() {
         </main>
         <footer className={styles.footer}>
           <Link href="/">Project overview</Link>
-          <span>Fictional incidents. Real implementation.</span>
+          <span>Fictional issues. Real implementation.</span>
         </footer>
       </div>
     </div>

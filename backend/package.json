@@ -41,9 +41,14 @@
     "start": "bun dist/server.js",
     "dev:worker": "tsx watch src/workers/notification.worker.ts",
     "worker": "tsx src/workers/notification.worker.ts",
+    "dev:ai-worker": "tsx watch src/workers/explanation.worker.ts",
+    "worker:ai": "tsx src/workers/explanation.worker.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "seed:demo": "bun prisma/seed.ts"
+    "test": "bun test --isolate",
+    "seed:demo": "bun prisma/seed.ts",
+    "workspace:bootstrap": "bun src/scripts/bootstrap.ts",
+    "ai:check": "bun src/scripts/check-ai.ts",
+    "ai:smoke": "bun src/scripts/smoke-ai.ts"
   },
   "packageManager": "bun@1.3.14",
   "overrides": {

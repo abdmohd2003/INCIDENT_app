@@ -1,0 +1,75 @@
+name: Build Dokploy release images
+
+# Deliberately manual: preparing this workflow does not publish images or deploy the app.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: dokploy-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Image names
+        id: names
+        shell: bash
+        run: echo "base=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Backend and worker image
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          target: runtime
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.base }}-backend:${{ github.sha }}
+          cache-from: type=gha,scope=dokploy-backend
+          cache-to: type=gha,mode=max,scope=dokploy-backend
+      - name: One-shot database preparation image
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          target: maintenance
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.base }}-maintenance:${{ github.sha }}
+          cache-from: type=gha,scope=dokploy-backend
+      - name: Portable standalone frontend image
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          target: runtime
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.base }}-frontend:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SOCKET_URL=
+            NEXT_PUBLIC_API_URL=/api/v1
+            NEXT_PUBLIC_REALTIME_ENABLED=true
+          cache-from: type=gha,scope=dokploy-frontend
+          cache-to: type=gha,mode=max,scope=dokploy-frontend
+      - name: Release references
+        env:
+          IMAGE_BASE: ${{ steps.names.outputs.base }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          {
+            echo 'Use these references together in Dokploy:'
+            echo "BACKEND_IMAGE=${IMAGE_BASE}-backend:${RELEASE_SHA}"
+            echo "MAINTENANCE_IMAGE=${IMAGE_BASE}-maintenance:${RELEASE_SHA}"
+            echo "FRONTEND_IMAGE=${IMAGE_BASE}-frontend:${RELEASE_SHA}"
+          } >> "$GITHUB_STEP_SUMMARY"

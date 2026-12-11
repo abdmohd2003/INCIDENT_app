@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 
 import { env } from "../config/env.js";
-import { notificationQueue } from "../queues/notification.queue.js";
+import { getNotificationQueue } from "../queues/notification.queue.js";
 import { NOTIFICATION_WORKER_HEALTH_KEY } from "../queues/notification.types.js";
 import { rateLimitRedis, redisPrefix } from "../lib/redis.js";
 import { prisma } from "../lib/prisma.js";
@@ -28,13 +28,13 @@ export const ready = async (
       await Promise.allSettled([
         prisma.$queryRaw`SELECT 1`,
         rateLimitRedis.ping(),
-        notificationQueue.getJobCounts(
+        env.NOTIFICATION_EMAIL_ENABLED || env.QUEUE_WORKER_REQUIRED ? getNotificationQueue().getJobCounts(
           "waiting",
           "active",
           "completed",
           "failed",
           "delayed",
-        ),
+        ) : Promise.resolve({ waiting: 0, active: 0, completed: 0, failed: 0, delayed: 0 }),
         env.QUEUE_WORKER_REQUIRED
           ? rateLimitRedis.get(`${redisPrefix}:${NOTIFICATION_WORKER_HEALTH_KEY}`)
           : Promise.resolve("1"),

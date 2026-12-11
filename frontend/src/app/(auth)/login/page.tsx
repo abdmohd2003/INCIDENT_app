@@ -202,7 +202,7 @@ function LoginPageContent() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          Secure access to incident response operations.
+          Secure access to issue response operations.
         </p>
 
         {authConfig.data?.registrationEnabled && <p className="mt-4 text-center text-sm text-muted-foreground">

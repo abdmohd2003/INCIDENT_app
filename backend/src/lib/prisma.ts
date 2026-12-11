@@ -2,12 +2,11 @@ import "dotenv/config";
 
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { databasePoolOptions } from "../config/database.js";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
-  connectionTimeoutMillis: 3000,
-  query_timeout: 5000,
-  max: 10,
+  ...databasePoolOptions,
 });
 
 export const prisma = new PrismaClient({

@@ -36,7 +36,7 @@ export default function NewIncidentPage() {
     return (
       <div className="workspace-page">
         <p role="alert" className="text-sm text-destructive">
-          You do not have permission to create incidents.
+          You do not have permission to create issues.
         </p>
         <Button
           variant="ghost"
@@ -44,7 +44,7 @@ export default function NewIncidentPage() {
           className="mt-4"
         >
           <ArrowLeft />
-          Back to incidents
+          Back to issues
         </Button>
       </div>
     );
@@ -52,7 +52,7 @@ export default function NewIncidentPage() {
 
   const submit = async () => {
     if (!title.trim()) {
-      toast.error("Incident title is required.");
+      toast.error("Issue title is required.");
       return;
     }
 
@@ -63,13 +63,13 @@ export default function NewIncidentPage() {
         severity,
       });
 
-      toast.success("Incident created.");
+      toast.success("Issue created.");
       router.push("/incidents");
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to create incident.",
+          : "Failed to create issue.",
       );
     }
   };
@@ -82,7 +82,7 @@ export default function NewIncidentPage() {
         className="mb-4"
       >
         <ArrowLeft />
-        Back to incidents
+        Back to issues
       </Button>
 
       <div className="max-w-2xl">
@@ -92,11 +92,11 @@ export default function NewIncidentPage() {
           </p>
 
           <h1 className="mt-2 text-2xl font-semibold">
-            Create incident
+            Create issue
           </h1>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Create a new incident for your team.
+            Create a new issue for your team.
           </p>
         </div>
 
@@ -182,7 +182,7 @@ export default function NewIncidentPage() {
               {mutation.isPending && (
                 <Loader2 className="animate-spin" />
               )}
-              Create incident
+              Create issue
             </Button>
           </div>
         </div>

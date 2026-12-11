@@ -38,7 +38,7 @@ export function StatusStepper({
         "rounded-xl border border-border bg-card p-5 sm:p-6",
         className,
       )}
-      aria-label="Incident status"
+      aria-label="Issue status"
     >
       <ol className="grid gap-4 sm:grid-cols-5 sm:gap-2">
         {STATUSES.map((status, i) => (
