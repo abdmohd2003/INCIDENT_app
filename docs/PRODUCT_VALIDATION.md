@@ -8,6 +8,7 @@ Verified locally on ARM64 Docker Desktop using Bun 1.3.14 and the production ima
 | --- | --- |
 | Backend regression | 73 tests passed; the final 14-test workspace suite also passed, including the added assignment/realtime regression (74 unique tests total) |
 | Frontend | Two tests, TypeScript and strict ESLint passed |
+| Ingress readiness | Three regression tests and the immediate-start product browser journey passed; journeys wait for the real landing page and BFF before interacting |
 | Database | Six migrations applied; Prisma reports no schema difference |
 | Private browser workflow | Signup, issue creation, notes, assignment, status, mock AI/cache/staleness, invitations, multiple workspaces, scoped roles, session rotation/revocation and CSRF checks passed |
 | Public demo regression | Complete demo and mock-AI browser journeys passed |

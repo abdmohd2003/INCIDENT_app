@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_readiness import wait_for_app
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://localhost:3001')
@@ -40,6 +41,7 @@ with sync_playwright() as p:
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
+    wait_for_app(context.request, base, expected_demo=True)
     landing_response = page.goto(base)
     assert landing_response.headers.get('x-frame-options') == 'DENY'
     assert landing_response.headers.get('x-content-type-options') == 'nosniff'

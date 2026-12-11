@@ -90,6 +90,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements-browser.txt
+      - run: python -m unittest discover -s scripts/tests -v
       - run: python -m playwright install --with-deps chromium
       - name: Check Dokploy resource and network invariants
         run: python scripts/check_dokploy.py
@@ -119,6 +120,16 @@ jobs:
       - name: Show service state on failure
         if: failure()
         run: docker compose -f docker-compose.dokploy.yml -f docker-compose.dokploy.local.yml ps -a
+      - name: Show private-product service diagnostics on failure
+        if: failure()
+        env:
+          COMPOSE_PROJECT_NAME: incident_product_ci
+          POSTGRES_DB: incident_product
+          DEMO_MODE: "false"
+          REGISTRATION_ENABLED: "true"
+        run: |
+          docker compose -f docker-compose.dokploy.yml -f docker-compose.dokploy.local.yml ps -a
+          docker compose -f docker-compose.dokploy.yml -f docker-compose.dokploy.local.yml logs --tail 80 api frontend prepare
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

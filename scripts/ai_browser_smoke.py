@@ -5,6 +5,7 @@ import time
 from urllib.parse import urlparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from browser_readiness import wait_for_app
 
 
 def main():
@@ -31,6 +32,7 @@ def main():
             posts = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("request", lambda request: posts.append(request.url) if request.method == "POST" and request.url.endswith(path) else None)
+            wait_for_app(context.request, base, expected_demo=True)
             page.goto(base)
             page.wait_for_load_state("networkidle")
             page.get_by_role("button", name="Explore demo", exact=True).click()

@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_readiness import wait_for_app
 
 
 def main():
@@ -34,10 +35,10 @@ def main():
             a, b = context_a.new_page(), context_b.new_page()
             for page in (a, b):
                 page.on("pageerror", lambda error: errors.append(str(error)))
+            config = wait_for_app(context_a.request, base, expected_demo=False)
+            assert config["registrationEnabled"], "Use a disposable product stack with signup enabled."
             a.goto(base)
             a.wait_for_load_state("networkidle")
-            config = a.request.get(base + "/api/v1/auth/config").json()
-            assert not config["demoEnabled"] and config["registrationEnabled"], "Use a disposable product stack with signup enabled."
             a.get_by_role("button", name="Create your workspace", exact=True).first.click()
             a.wait_for_url("**/register")
             a.get_by_label("Name", exact=True).fill("Northstar operator")
@@ -169,6 +170,17 @@ def main():
             report = {"result": "passed", "checks": ["product signup", "private admin workspace", "secure HttpOnly cookie", "no token in browser responses", "create issue", "comments", "assignment", "status transition", "queued mock AI", "cached answer", "stale answer refresh", "email-bound invitation signup", "workspace creation and switching", "session rotation", "cross-organization denial", "CSRF rejection", "workspace roles", "role change revokes session", "viewer writes denied", "five responsive widths", "mobile navigation", "no page exceptions"], "artifacts": str(artifacts)}
             (artifacts / "report.json").write_text(json.dumps(report, indent=2) + "\n")
             print(json.dumps(report, indent=2))
+        except Exception:
+            for index, context in enumerate(browser.contexts):
+                for number, page in enumerate(context.pages):
+                    if not page.is_closed():
+                        try:
+                            page.screenshot(path=str(artifacts / f"failure-{index}-{number}.png"), full_page=True, timeout=5000)
+                            (artifacts / f"failure-{index}-{number}.html").write_text(page.content())
+                        except Exception:
+                            pass  # Diagnostics must not replace the original test failure.
+            (artifacts / "page-errors.json").write_text(json.dumps(errors, indent=2))
+            raise
         finally:
             browser.close()
 

@@ -5,4 +5,4 @@
 
 # Local design-check cache and browser profiles
 /.taste-skill/
-/scripts/__pycache__/
+__pycache__/
