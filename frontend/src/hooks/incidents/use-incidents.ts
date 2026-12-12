@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   addIncidentComment,
@@ -35,16 +31,15 @@ export const incidentKeys = {
     [...incidentKeys.lists(), params] as const,
   details: () => [...incidentKeys.all, "detail"] as const,
   detail: (id: string) => [...incidentKeys.details(), id] as const,
-  comments: (id: string) =>
-    [...incidentKeys.detail(id), "comments"] as const,
-  timeline: (id: string) =>
-    [...incidentKeys.detail(id), "timeline"] as const,
+  comments: (id: string) => [...incidentKeys.detail(id), "comments"] as const,
+  timeline: (id: string) => [...incidentKeys.detail(id), "timeline"] as const,
 };
 
-export function useIncidents(params: IncidentListParams) {
+export function useIncidents(params: IncidentListParams, enabled = true) {
   return useQuery({
     queryKey: incidentKeys.list(params),
     queryFn: () => getIncidents(params),
+    enabled,
     placeholderData: (previousData) => previousData,
   });
 }
@@ -84,8 +79,7 @@ export function useCreateIncident() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: CreateIncidentInput) =>
-      createIncident(input),
+    mutationFn: (input: CreateIncidentInput) => createIncident(input),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: incidentKeys.lists(),
@@ -99,8 +93,7 @@ export function useUpdateIncident(id: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UpdateIncidentInput) =>
-      updateIncident(id, input),
+    mutationFn: (input: UpdateIncidentInput) => updateIncident(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: incidentKeys.lists(),
@@ -160,8 +153,7 @@ export function useAssignIncident(id: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: string) =>
-      assignIncident(id, { userId }),
+    mutationFn: (userId: string) => assignIncident(id, { userId }),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: incidentKeys.lists(),
@@ -184,8 +176,7 @@ export function useAddIncidentComment(id: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (content: string) =>
-      addIncidentComment(id, content),
+    mutationFn: (content: string) => addIncidentComment(id, content),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: incidentKeys.comments(id),

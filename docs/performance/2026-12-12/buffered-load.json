@@ -1,0 +1,597 @@
+{
+  "label": "after",
+  "environment": "local production Docker images, HTTPS ingress, same Dokploy CPU/memory ceilings",
+  "dataset": {
+    "workspaces": 2,
+    "issues_per_workspace": 500
+  },
+  "fixture_fingerprint": "776e1298c13a2b9efb6ba1bd13693629f4cc8dcd405bd343edf0eef505c5f820",
+  "runs": [
+    {
+      "concurrency": 20,
+      "repeat": 1,
+      "requests": 600,
+      "elapsed_seconds": 2.912,
+      "requests_per_second": 206.03,
+      "latency_ms": {
+        "count": 600,
+        "median": 95.89,
+        "p95": 170.91,
+        "max": 199.26
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 81.91,
+          "p95": 99.54,
+          "max": 188.76
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 94.44,
+          "p95": 119.84,
+          "max": 185.93
+        },
+        "insights": {
+          "count": 76,
+          "median": 95.35,
+          "p95": 106.16,
+          "max": 110.24
+        },
+        "members": {
+          "count": 76,
+          "median": 92.52,
+          "p95": 104.77,
+          "max": 116.15
+        },
+        "views": {
+          "count": 74,
+          "median": 78.44,
+          "p95": 97.02,
+          "max": 116.15
+        },
+        "work": {
+          "count": 74,
+          "median": 117.47,
+          "p95": 182.23,
+          "max": 199.26
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 102.7,
+          "p95": 125.71,
+          "max": 187.27
+        },
+        "comments": {
+          "count": 74,
+          "median": 111.09,
+          "p95": 188.08,
+          "max": 194.38
+        }
+      }
+    },
+    {
+      "concurrency": 20,
+      "repeat": 2,
+      "requests": 600,
+      "elapsed_seconds": 2.907,
+      "requests_per_second": 206.38,
+      "latency_ms": {
+        "count": 600,
+        "median": 97.29,
+        "p95": 173.1,
+        "max": 267.89
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 82.2,
+          "p95": 172.7,
+          "max": 199.92
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 93.58,
+          "p95": 173.1,
+          "max": 202.61
+        },
+        "insights": {
+          "count": 76,
+          "median": 96.57,
+          "p95": 107.66,
+          "max": 199.49
+        },
+        "members": {
+          "count": 76,
+          "median": 94.46,
+          "p95": 106.8,
+          "max": 182.94
+        },
+        "views": {
+          "count": 74,
+          "median": 79.39,
+          "p95": 96.64,
+          "max": 201.48
+        },
+        "work": {
+          "count": 74,
+          "median": 113.17,
+          "p95": 182.86,
+          "max": 267.77
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 101.77,
+          "p95": 115.94,
+          "max": 267.89
+        },
+        "comments": {
+          "count": 74,
+          "median": 112.02,
+          "p95": 175.39,
+          "max": 266.3
+        }
+      }
+    },
+    {
+      "concurrency": 20,
+      "repeat": 3,
+      "requests": 600,
+      "elapsed_seconds": 2.705,
+      "requests_per_second": 221.84,
+      "latency_ms": {
+        "count": 600,
+        "median": 95.03,
+        "p95": 147.02,
+        "max": 182.14
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 81.98,
+          "p95": 95.29,
+          "max": 98.02
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 92.1,
+          "p95": 101.98,
+          "max": 107.4
+        },
+        "insights": {
+          "count": 76,
+          "median": 95.72,
+          "p95": 105.66,
+          "max": 108.73
+        },
+        "members": {
+          "count": 76,
+          "median": 92.81,
+          "p95": 105.95,
+          "max": 108.63
+        },
+        "views": {
+          "count": 74,
+          "median": 73.22,
+          "p95": 93.19,
+          "max": 93.93
+        },
+        "work": {
+          "count": 74,
+          "median": 112.8,
+          "p95": 179.45,
+          "max": 182.14
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 101.33,
+          "p95": 113.66,
+          "max": 148.85
+        },
+        "comments": {
+          "count": 74,
+          "median": 108.49,
+          "p95": 174.93,
+          "max": 179.3
+        }
+      }
+    },
+    {
+      "concurrency": 50,
+      "repeat": 1,
+      "requests": 600,
+      "elapsed_seconds": 3.071,
+      "requests_per_second": 195.38,
+      "latency_ms": {
+        "count": 600,
+        "median": 211.81,
+        "p95": 434.99,
+        "max": 768.45
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 150.72,
+          "p95": 477.39,
+          "max": 580.61
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 201.51,
+          "p95": 292.68,
+          "max": 654.19
+        },
+        "insights": {
+          "count": 76,
+          "median": 203.72,
+          "p95": 287.83,
+          "max": 658.69
+        },
+        "members": {
+          "count": 76,
+          "median": 204.46,
+          "p95": 441.38,
+          "max": 653.78
+        },
+        "views": {
+          "count": 74,
+          "median": 141.67,
+          "p95": 434.8,
+          "max": 588.75
+        },
+        "work": {
+          "count": 74,
+          "median": 323.48,
+          "p95": 434.01,
+          "max": 759.93
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 286.48,
+          "p95": 438.69,
+          "max": 663.07
+        },
+        "comments": {
+          "count": 74,
+          "median": 313.48,
+          "p95": 474.86,
+          "max": 768.45
+        }
+      }
+    },
+    {
+      "concurrency": 50,
+      "repeat": 2,
+      "requests": 600,
+      "elapsed_seconds": 3.094,
+      "requests_per_second": 193.94,
+      "latency_ms": {
+        "count": 600,
+        "median": 203.44,
+        "p95": 553.65,
+        "max": 874.33
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 133.07,
+          "p95": 558.07,
+          "max": 566.26
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 199.5,
+          "p95": 557.47,
+          "max": 686.91
+        },
+        "insights": {
+          "count": 76,
+          "median": 201.47,
+          "p95": 553.65,
+          "max": 564.45
+        },
+        "members": {
+          "count": 76,
+          "median": 199.79,
+          "p95": 553.97,
+          "max": 583.5
+        },
+        "views": {
+          "count": 74,
+          "median": 125.82,
+          "p95": 550.04,
+          "max": 586.08
+        },
+        "work": {
+          "count": 74,
+          "median": 315.07,
+          "p95": 791.11,
+          "max": 874.33
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 279.96,
+          "p95": 548.97,
+          "max": 781.09
+        },
+        "comments": {
+          "count": 74,
+          "median": 310.24,
+          "p95": 550.68,
+          "max": 714.46
+        }
+      }
+    },
+    {
+      "concurrency": 50,
+      "repeat": 3,
+      "requests": 600,
+      "elapsed_seconds": 3.397,
+      "requests_per_second": 176.61,
+      "latency_ms": {
+        "count": 600,
+        "median": 236.0,
+        "p95": 576.22,
+        "max": 699.62
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 136.46,
+          "p95": 460.17,
+          "max": 579.59
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 209.44,
+          "p95": 476.65,
+          "max": 603.48
+        },
+        "insights": {
+          "count": 76,
+          "median": 214.23,
+          "p95": 471.29,
+          "max": 675.68
+        },
+        "members": {
+          "count": 76,
+          "median": 214.86,
+          "p95": 468.9,
+          "max": 674.37
+        },
+        "views": {
+          "count": 74,
+          "median": 175.25,
+          "p95": 455.0,
+          "max": 589.18
+        },
+        "work": {
+          "count": 74,
+          "median": 377.28,
+          "p95": 593.71,
+          "max": 600.63
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 294.02,
+          "p95": 501.81,
+          "max": 684.53
+        },
+        "comments": {
+          "count": 74,
+          "median": 364.44,
+          "p95": 593.43,
+          "max": 699.62
+        }
+      }
+    },
+    {
+      "concurrency": 100,
+      "repeat": 1,
+      "requests": 600,
+      "elapsed_seconds": 3.417,
+      "requests_per_second": 175.59,
+      "latency_ms": {
+        "count": 600,
+        "median": 426.82,
+        "p95": 1148.25,
+        "max": 1858.73
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 290.35,
+          "p95": 1149.26,
+          "max": 1252.28
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 408.2,
+          "p95": 1180.02,
+          "max": 1567.88
+        },
+        "insights": {
+          "count": 76,
+          "median": 411.23,
+          "p95": 1141.77,
+          "max": 1660.07
+        },
+        "members": {
+          "count": 76,
+          "median": 402.2,
+          "p95": 1160.95,
+          "max": 1378.2
+        },
+        "views": {
+          "count": 74,
+          "median": 294.81,
+          "p95": 1144.36,
+          "max": 1453.63
+        },
+        "work": {
+          "count": 74,
+          "median": 684.05,
+          "p95": 1143.87,
+          "max": 1858.73
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 529.55,
+          "p95": 1201.49,
+          "max": 1654.89
+        },
+        "comments": {
+          "count": 74,
+          "median": 683.42,
+          "p95": 1148.25,
+          "max": 1375.83
+        }
+      }
+    },
+    {
+      "concurrency": 100,
+      "repeat": 2,
+      "requests": 600,
+      "elapsed_seconds": 3.182,
+      "requests_per_second": 188.57,
+      "latency_ms": {
+        "count": 600,
+        "median": 427.12,
+        "p95": 930.36,
+        "max": 1648.59
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 296.74,
+          "p95": 1008.28,
+          "max": 1250.45
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 406.23,
+          "p95": 1154.93,
+          "max": 1231.66
+        },
+        "insights": {
+          "count": 76,
+          "median": 408.25,
+          "p95": 919.41,
+          "max": 1266.92
+        },
+        "members": {
+          "count": 76,
+          "median": 409.78,
+          "p95": 917.69,
+          "max": 1168.5
+        },
+        "views": {
+          "count": 74,
+          "median": 296.95,
+          "p95": 930.36,
+          "max": 1041.45
+        },
+        "work": {
+          "count": 74,
+          "median": 678.66,
+          "p95": 1139.41,
+          "max": 1463.16
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 578.9,
+          "p95": 929.5,
+          "max": 1337.14
+        },
+        "comments": {
+          "count": 74,
+          "median": 688.54,
+          "p95": 1433.42,
+          "max": 1648.59
+        }
+      }
+    },
+    {
+      "concurrency": 100,
+      "repeat": 3,
+      "requests": 600,
+      "elapsed_seconds": 3.297,
+      "requests_per_second": 181.98,
+      "latency_ms": {
+        "count": 600,
+        "median": 422.14,
+        "p95": 1039.71,
+        "max": 1645.74
+      },
+      "failures": 0,
+      "failure_types": [],
+      "endpoints": {
+        "issues": {
+          "count": 76,
+          "median": 298.39,
+          "p95": 1046.48,
+          "max": 1269.99
+        },
+        "dashboard": {
+          "count": 76,
+          "median": 406.77,
+          "p95": 1144.08,
+          "max": 1153.43
+        },
+        "insights": {
+          "count": 76,
+          "median": 408.95,
+          "p95": 944.72,
+          "max": 1240.5
+        },
+        "members": {
+          "count": 76,
+          "median": 408.09,
+          "p95": 1044.13,
+          "max": 1152.22
+        },
+        "views": {
+          "count": 74,
+          "median": 293.72,
+          "p95": 1040.66,
+          "max": 1058.45
+        },
+        "work": {
+          "count": 74,
+          "median": 687.7,
+          "p95": 1053.03,
+          "max": 1645.74
+        },
+        "cached_ai": {
+          "count": 74,
+          "median": 566.51,
+          "p95": 1334.82,
+          "max": 1534.14
+        },
+        "comments": {
+          "count": 74,
+          "median": 682.88,
+          "p95": 943.15,
+          "max": 1437.68
+        }
+      }
+    }
+  ],
+  "live_ai": false
+}

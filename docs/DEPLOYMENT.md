@@ -1,5 +1,7 @@
 # Production deployment
 
+For self-hosted Dokploy on a small cloud VM, use the separate [Dokploy guide](DOKPLOY.md) and standalone Compose profile. The generic Caddy-based steps below are an alternative deployment route; do not merge their ingress or host-port settings into Dokploy.
+
 This is a single-host public demo deployment, not a highly available SaaS topology. The repository supplies production images, database migrations, repeatable fictional fixtures, health probes, a browser smoke suite, and optional HTTPS ingress. Public hosting requires your own host and domain. No cloud resources or billable services are created by these files.
 
 ## 1. Prepare a dedicated environment

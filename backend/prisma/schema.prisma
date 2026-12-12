@@ -20,16 +20,72 @@ model User {
   events            IncidentEvent[]   @relation("EventUser")
   notifications     Notification[]
   sessions          AuthSession[]
+  memberships       WorkspaceMember[]
+  savedViews        SavedView[]
+  accountTokens     AccountToken[]
+  emailVerifiedAt   DateTime?
+}
+
+model Workspace {
+  id            String            @id @default(cuid())
+  name          String
+  isDemo        Boolean           @default(false)
+  issueCounter  Int               @default(0)
+  revision      String            @default("0")
+  backgroundJobs BackgroundJob[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  members       WorkspaceMember[]
+  invitations   WorkspaceInvite[]
+  incidents     Incident[]
+  notifications Notification[]
+  savedViews    SavedView[]
+  templates     IssueTemplate[]
+  automationRules AutomationRule[]
+  integrations  Integration[]
+  aiDrafts      AIDraft[]
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        Role      @default(VIEWER)
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions    AuthSession[]
+  watchers    IssueWatcher[]
+  notifyComments Boolean @default(true)
+  notifyAssignments Boolean @default(true)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvite {
+  id          String    @id @default(cuid())
+  workspaceId String
+  email       String
+  role        Role      @default(VIEWER)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, expiresAt])
 }
 
 model AuthSession {
   id        String   @id @default(cuid())
   tokenHash String   @unique
   userId    String
+  workspaceId String
   isDemo    Boolean  @default(false)
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membership WorkspaceMember @relation(fields: [workspaceId, userId], references: [workspaceId, userId], onDelete: Cascade)
   receipts  NotificationReceipt[]
 
   @@index([expiresAt])
@@ -49,7 +105,21 @@ model NotificationReceipt {
 
 model Incident {
   id            String            @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   title         String
+  number        Int?
+  dueAt         DateTime?
+  remindedAt    DateTime?
+  blockedReason String?
+  labels        String[] @default([])
+  service       String?
+  resolution    Json?
+  tasks         IssueTask[]
+  watchers      IssueWatcher[]
+  attachments   IssueAttachment[]
+  outgoingLinks IssueLink[] @relation("LinkSource")
+  incomingLinks IssueLink[] @relation("LinkTarget")
   description   String?
   severity      IncidentSeverity  @default(SEV3)
   status        IncidentStatus    @default(OPEN)
@@ -63,11 +133,71 @@ model Incident {
   comments      IncidentComment[]
   events        IncidentEvent[]   @relation("IncidentEvents")
   notifications Notification[]
+  explanations  IncidentExplanation[]
 
   @@index([status])
   @@index([severity])
   @@index([createdById])
   @@index([assignedToId])
+  @@index([createdAt])
+  @@index([resolvedAt])
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, status, severity])
+  @@index([workspaceId, resolvedAt])
+  @@unique([workspaceId, number])
+  @@index([workspaceId, dueAt])
+}
+
+model SavedView {
+  id          String @id @default(cuid())
+  workspaceId String
+  userId      String
+  name        String
+  shared      Boolean @default(false)
+  filters     Json
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([workspaceId, userId])
+}
+
+model IssueTemplate {
+  id          String @id @default(cuid())
+  workspaceId String
+  name        String
+  title       String @default("")
+  description String
+  severity    IncidentSeverity @default(SEV3)
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId])
+}
+
+model IncidentExplanation {
+  id            String            @id @default(cuid())
+  incidentId    String
+  sourceHash    String
+  provider      String
+  model         String
+  promptVersion String
+  status        ExplanationStatus @default(QUEUED)
+  result        Json?
+  errorCode     String?
+  generatedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  incident      Incident          @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@unique([incidentId, sourceHash, provider, model, promptVersion], map: "IncidentExplanation_source_key")
+  @@index([incidentId, createdAt])
+  @@index([updatedAt])
+}
+
+enum ExplanationStatus {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
 }
 
 model IncidentComment {
@@ -98,6 +228,8 @@ model IncidentEvent {
 
 model Notification {
   id        String           @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   type      NotificationType
   message   String
   isRead    Boolean          @default(false)
@@ -113,6 +245,7 @@ model Notification {
   @@index([userId, isRead])
   @@index([userId, createdAt])
   @@index([incidentId])
+  @@index([workspaceId, userId, createdAt])
 }
 
 enum Role {
@@ -151,4 +284,135 @@ enum NotificationType {
   INCIDENT_STATUS_CHANGED
   INCIDENT_COMMENT_ADDED
   INCIDENT_UPDATED
+}
+
+model IssueTask {
+  id String @id @default(cuid())
+  incidentId String
+  title String
+  assignedToId String?
+  done Boolean @default(false)
+  dueAt DateTime?
+  createdAt DateTime @default(now())
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  @@index([incidentId, createdAt])
+}
+model IssueWatcher {
+  incidentId String
+  workspaceId String
+  userId String
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  membership WorkspaceMember @relation(fields: [workspaceId, userId], references: [workspaceId, userId], onDelete: Cascade)
+  @@id([incidentId, userId])
+}
+model IssueLink {
+  id String @id @default(cuid())
+  sourceId String
+  targetId String
+  kind String
+  source Incident @relation("LinkSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target Incident @relation("LinkTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  @@unique([sourceId, targetId, kind])
+  @@index([targetId])
+}
+model IssueAttachment {
+  id String @id @default(cuid())
+  incidentId String
+  name String
+  contentType String
+  size Int
+  data Bytes
+  createdAt DateTime @default(now())
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  @@index([incidentId])
+}
+model AutomationRule {
+  id String @id @default(cuid())
+  workspaceId String
+  name String
+  severity IncidentSeverity?
+  service String?
+  assigneeId String?
+  label String?
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId])
+}
+model Integration {
+  id String @id @default(cuid())
+  workspaceId String
+  name String
+  tokenHash String @unique
+  secretCipher String
+  createdAt DateTime @default(now())
+  deliveries IntegrationDelivery[]
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId])
+}
+model IntegrationDelivery {
+  integrationId String
+  deliveryId String
+  incidentId String
+  createdAt DateTime @default(now())
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  @@id([integrationId, deliveryId])
+}
+model AccountToken {
+  id String @id @default(cuid())
+  userId String
+  kind String
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+}
+model AIDraft {
+  id String @id @default(cuid())
+  workspaceId String
+  userId String
+  sourceHash String
+  provider String
+  model String
+  status ExplanationStatus @default(QUEUED)
+  result Json?
+  errorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@unique([workspaceId, userId, sourceHash, provider, model])
+  @@index([updatedAt])
+}
+
+// Queue state is durable even when a serverless invocation is stopped.
+model BackgroundJob {
+  id String @id
+  workspaceId String
+  kind String
+  status String @default("PENDING")
+  payload Json
+  attempts Int @default(0)
+  maxAttempts Int @default(2)
+  availableAt DateTime @default(now())
+  leasedUntil DateTime?
+  leaseToken String?
+  errorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([status, availableAt])
+  @@index([leasedUntil])
+  @@index([updatedAt])
+}
+model RuntimeLease {
+  key String @id
+  token String
+  expiresAt DateTime
+}
+model BudgetWindow {
+  key String @id
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
 }

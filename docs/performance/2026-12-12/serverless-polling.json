@@ -1,0 +1,9 @@
+{
+  "result": "passed",
+  "unchanged_minute_api_requests": 1,
+  "unchanged_minute_full_list_fetches": 0,
+  "changed_revision_refreshes_issue_list": true,
+  "hidden_tab_poll_requests_over_three_minutes": 0,
+  "socket_ticket_requests": 0,
+  "page_errors": []
+}

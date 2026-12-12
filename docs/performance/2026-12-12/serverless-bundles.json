@@ -1,0 +1,20 @@
+{
+  "configuration": "passed",
+  "archives": {
+    "api": {
+      "files": 1286,
+      "bytes": 9106562,
+      "environment_files": 0
+    },
+    "maintenance": {
+      "files": 5,
+      "bytes": 338160,
+      "environment_files": 0
+    },
+    "process-jobs": {
+      "files": 897,
+      "bytes": 6578567,
+      "environment_files": 0
+    }
+  }
+}

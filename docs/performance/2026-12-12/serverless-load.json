@@ -1,0 +1,26 @@
+{
+  "result": "passed",
+  "requests": 300,
+  "concurrency": 20,
+  "elapsed_seconds": 1.39,
+  "requests_per_second": 216.24,
+  "latency_ms": {
+    "p50": 82.4,
+    "p95": 149.4,
+    "p99": 164.3,
+    "max": 167.5
+  },
+  "failures": 0,
+  "failure_types": [],
+  "organizations": 2,
+  "workload": [
+    "scoped issue lists",
+    "dashboard SQL aggregates",
+    "team lists",
+    "cached mock-AI submissions",
+    "workspace insights",
+    "saved views",
+    "issue work"
+  ],
+  "limits": "Local test environment; not a hosted capacity guarantee or live-AI load test."
+}

@@ -67,7 +67,7 @@ export default function RegisterPage() {
             <ShieldAlert className="size-5 text-primary" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Create your account</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Join the incident response workspace.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Join the issue response workspace.</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card/80 p-6 shadow-xl shadow-black/10 backdrop-blur">

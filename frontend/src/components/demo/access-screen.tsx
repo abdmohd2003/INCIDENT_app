@@ -15,13 +15,13 @@ export function DemoAccessScreen({ destination }: { destination?: string }) {
           Explore the workspace.
         </h1>
         <p className="mt-4 text-sm leading-7 text-muted-foreground">
-          Follow a fictional incident through investigation and recovery. No
+          Follow a fictional issue through investigation and recovery. No
           account or email needed.
         </p>
         <ul className="my-6 space-y-3 text-sm">
           <li>Read the response timeline and comments.</li>
           <li>Explore the overview, notifications, and team.</li>
-          <li>Incident data stays read-only for every visitor.</li>
+          <li>Issue data stays read-only for every visitor.</li>
         </ul>
         <DemoEntryButton
           destination={destination}

@@ -11,6 +11,7 @@ export type RealtimeEvent =
   (typeof REALTIME_EVENTS)[keyof typeof REALTIME_EVENTS];
 
 export interface IncidentRealtimePayload {
+  workspaceId: string;
   incidentId: string;
   incident?: unknown;
   userId?: string;

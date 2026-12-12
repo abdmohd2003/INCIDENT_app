@@ -11,7 +11,7 @@ suite("public demo integration", () => {
   let modules: {
     prisma: typeof import("../src/lib/prisma.js").prisma;
     redis: typeof import("../src/lib/redis.js").rateLimitRedis;
-    queue: typeof import("../src/queues/notification.queue.js").notificationQueue;
+    closeQueue: typeof import("../src/queues/notification.queue.js").closeNotificationQueue;
     sessions: typeof import("../src/services/session.service.js");
     seed: typeof import("../src/demo/seed.js").seedDemo;
     socket: typeof import("../src/realtime/socket.js");
@@ -34,12 +34,13 @@ suite("public demo integration", () => {
     process.env.REDIS_PREFIX += `_${crypto.randomUUID()}`;
     process.env.API_PROXY_SECRET = "integration-only-proxy-secret-32-characters";
     process.env.SENTRY_DSN = "";
-    const [{ prisma }, { rateLimitRedis }, { notificationQueue }, sessions, { seedDemo }, socket, { env }, { default: app }] = await Promise.all([
+    process.env.SOCKET_SESSION_RECHECK_MS = "250";
+    const [{ prisma }, { rateLimitRedis }, { closeNotificationQueue }, sessions, { seedDemo }, socket, { env }, { default: app }] = await Promise.all([
       import("../src/lib/prisma.js"), import("../src/lib/redis.js"), import("../src/queues/notification.queue.js"),
       import("../src/services/session.service.js"), import("../src/demo/seed.js"), import("../src/realtime/socket.js"),
       import("../src/config/env.js"), import("../src/app.js"),
     ]);
-    modules = { prisma, redis: rateLimitRedis, queue: notificationQueue, sessions, seed: seedDemo, socket, env };
+    modules = { prisma, redis: rateLimitRedis, closeQueue: closeNotificationQueue, sessions, seed: seedDemo, socket, env };
     if (rateLimitRedis.status !== "ready") await new Promise<void>((resolve) => rateLimitRedis.once("ready", () => resolve()));
     await seedDemo(prisma);
     first = await sessions.createSession("c000000000000000000000001", true);
@@ -58,7 +59,7 @@ suite("public demo integration", () => {
     server?.closeAllConnections();
     await modules.socket.closeSocket();
     if (server?.listening) await new Promise<void>((resolve) => server.close(() => resolve()));
-    await modules.queue.close();
+    await modules.closeQueue();
     await modules.redis.quit();
     await modules.prisma.$disconnect();
   }, 15_000);
@@ -67,6 +68,15 @@ suite("public demo integration", () => {
     expect((await request("/incidents")).status).toBe(401);
     expect((await request("/users")).status).toBe(401);
     expect((await request("/notifications")).status).toBe(401);
+  });
+
+  test("shared demo accounts expose only the current visitor session", async () => {
+    const a = await (await request("/auth/sessions", first.token)).json();
+    const b = await (await request("/auth/sessions", second.token)).json();
+    expect(a.sessions).toHaveLength(1);
+    expect(b.sessions).toHaveLength(1);
+    expect(a.sessions[0].id).not.toBe(b.sessions[0].id);
+    expect(a.sessions[0].id).toBe(a.currentSessionId);
   });
 
   test("direct API access cannot bypass the authenticated frontend proxy", async () => {
@@ -104,6 +114,10 @@ suite("public demo integration", () => {
     const stats = await (await request("/incidents/stats", first.token)).json();
     expect(stats.mttrMinutes).toBeGreaterThan(0);
     expect(stats.sev1Open).toBe(1);
+    expect(stats.active).toBe(4);
+    expect(stats.mttrMinutes).toBeCloseTo(45.625, 3);
+    expect(stats.daily).toHaveLength(14);
+    expect(stats.daily.reduce((sum: number, day: { count: number }) => sum + day.count, 0)).toBe(12);
     const details = await (await request("/incidents/c000000000000000000000101", first.token)).json();
     expect(details.createdBy.name).toBe("Alex Morgan");
     expect(details.assignedTo.name).toBe("Sam Chen");
@@ -168,6 +182,31 @@ suite("public demo integration", () => {
     });
     expect(client.connected).toBe(false);
     expect((await request("/incidents", auth.token)).status).toBe(401);
+  });
+
+  test("batch revocation disconnects multiple tabs belonging to a deleted session", async () => {
+    const auth = await modules.sessions.createSession(first.user.id, true);
+    const session = await modules.sessions.findSession(auth.token);
+    const clients: Socket[] = [];
+    for (let index = 0; index < 2; index++) {
+      const { ticket } = await (await request("/auth/realtime-ticket", auth.token, { method: "POST" })).json();
+      const client = io(base, { transports: ["websocket"], auth: { ticket }, reconnection: false, autoConnect: false });
+      clients.push(client);
+      sockets.push(client);
+      await new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error("Socket did not connect")), 3000);
+        client.once("connect", () => { clearTimeout(timeout); resolve(); });
+        client.once("connect_error", (error) => { clearTimeout(timeout); reject(error); });
+        client.connect();
+      });
+    }
+    const disconnected = clients.map((client) => new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Batch revocation did not disconnect the tab")), 2000);
+      client.once("disconnect", () => { clearTimeout(timeout); resolve(); });
+    }));
+    await modules.prisma.authSession.delete({ where: { id: session.id } });
+    await Promise.all(disconnected);
+    expect(clients.every((client) => !client.connected)).toBe(true);
   });
 
   test("VIEWER writes are also denied by role checks outside demo mode", async () => {

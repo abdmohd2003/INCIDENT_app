@@ -2,20 +2,21 @@
 import { useUsers } from "@/hooks/incidents/use-incidents";
 import { useAuth } from "@/lib/auth/auth-context";
 import { Button } from "@/components/ui/button";
+import { InvitationsPanel, MemberActions } from "@/components/workspace-members";
 
 const descriptions = {
   ADMIN: "Coordinates the workspace and response",
-  RESPONDER: "Creates, investigates, and resolves incidents",
-  VIEWER: "Follows incidents without changing the response",
+  RESPONDER: "Creates, investigates, and resolves issues",
+  VIEWER: "Follows issues without changing the response",
 };
 export default function TeamPage() {
   const { data, isLoading, error, refetch } = useUsers();
-  const { isDemo, user } = useAuth();
+  const { isDemo, user, workspace } = useAuth();
   return (
     <div className="workspace-page max-w-5xl">
       <h1 className="text-[28px] font-medium tracking-tight">Team</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-        People in the incident response workspace.
+        People in the issue response workspace.
         {isDemo ? " All names and addresses in this demo are fictional." : ""}
       </p>
       {isLoading ? (
@@ -61,6 +62,7 @@ export default function TeamPage() {
                 <p className="mt-1 break-all text-xs text-muted-foreground">
                   {member.email}
                 </p>
+                {!isDemo && user?.role === "ADMIN" && member.id !== user.id && <MemberActions key={`${member.id}:${member.role}`} id={member.id} role={member.role} name={member.name} />}
               </div>
               <div className="col-start-2 min-w-0 sm:col-start-auto">
                 <p className="text-sm font-medium">
@@ -77,11 +79,12 @@ export default function TeamPage() {
       <section className="mt-8 max-w-2xl">
         <h2 className="font-medium">Who can respond?</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Admins and responders can create and update incidents. Viewers can
+          Admins and responders can create and update issues. Viewers can
           read the response and timeline. The API enforces these permissions for
           every request.
         </p>
       </section>
+      {!isDemo && user?.role === "ADMIN" && workspace && <InvitationsPanel workspaceId={workspace.id} />}
     </div>
   );
 }

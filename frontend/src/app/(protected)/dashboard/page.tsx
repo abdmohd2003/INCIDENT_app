@@ -9,15 +9,7 @@ import {
   Clock3,
   RotateCcw,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { DailyIssueChart } from "@/components/dashboard/daily-issue-chart";
 
 import { Button } from "@/components/ui/button";
 import { SeverityBadge } from "@/components/incidents/severity-badge";
@@ -107,7 +99,7 @@ export default function DashboardPage() {
           href="/incidents"
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          All incidents
+          All issues
           <ArrowUpRight className="size-4" />
         </Link>
       </header>
@@ -116,17 +108,17 @@ export default function DashboardPage() {
 
       {noIncidents && (
         <section className="min-w-0 rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
-          No incidents have been recorded yet. Create an incident to start
-          tracking response activity.
+          No issues have been recorded yet. Create an issue to start tracking
+          response activity.
         </section>
       )}
 
       <section
-        aria-label="Incident statistics"
+        aria-label="Issue statistics"
         className="grid grid-cols-2 gap-3 xl:grid-cols-4"
       >
         <StatCard
-          label="Active incidents"
+          label="Active issues"
           value={data.active}
           icon={<Activity className="size-4" />}
         />
@@ -160,7 +152,7 @@ export default function DashboardPage() {
           </div>
           {data.topActive.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No active incidents.
+              No active issues.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -228,7 +220,7 @@ export default function DashboardPage() {
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.75fr)]">
         <div className="min-w-0 rounded-xl border border-rounded-xl border bg-card p-5 sm:p-5">
           <div className="mb-4">
-            <h2 className="font-semibold">Incidents · last 14 days</h2>
+            <h2 className="font-semibold">Issues · last 14 days</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Created per day (UTC)
             </p>
@@ -236,62 +228,9 @@ export default function DashboardPage() {
           <div
             className="h-64 w-full"
             role="img"
-            aria-label="Bar chart of incidents created over the last 14 days"
+            aria-label="Bar chart of issues created over the last 14 days"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data.daily}
-                margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-              >
-                <CartesianGrid
-                  stroke="var(--border)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(value: string) =>
-                    new Date(`${value}T00:00:00Z`).toLocaleDateString(
-                      undefined,
-                      { month: "numeric", day: "numeric", timeZone: "UTC" },
-                    )
-                  }
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={12}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  width={32}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  labelFormatter={(value) =>
-                    new Date(`${value}T00:00:00Z`).toLocaleDateString(
-                      undefined,
-                      { dateStyle: "medium", timeZone: "UTC" },
-                    )
-                  }
-                  contentStyle={{
-                    background: "var(--card)",
-                    borderColor: "var(--border)",
-                    borderRadius: 6,
-                    color: "var(--foreground)",
-                  }}
-                  cursor={{ fill: "var(--muted)" }}
-                />
-                <Bar
-                  dataKey="count"
-                  name="Incidents"
-                  fill="var(--primary)"
-                  radius={[3, 3, 0, 0]}
-                  maxBarSize={28}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <DailyIssueChart daily={data.daily} />
           </div>
         </div>
 

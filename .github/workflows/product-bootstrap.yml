@@ -1,0 +1,38 @@
+name: Create first product workspace
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type CREATE FIRST ADMIN (empty production database only)"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: product-database-maintenance
+  cancel-in-progress: false
+jobs:
+  bootstrap:
+    if: inputs.confirmation == 'CREATE FIRST ADMIN'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+      DIRECT_DATABASE_URL: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+      DEMO_MODE: "false"
+      BOOTSTRAP_ADMIN_NAME: ${{ secrets.BOOTSTRAP_ADMIN_NAME }}
+      BOOTSTRAP_ADMIN_EMAIL: ${{ secrets.BOOTSTRAP_ADMIN_EMAIL }}
+      BOOTSTRAP_ADMIN_PASSWORD: ${{ secrets.BOOTSTRAP_ADMIN_PASSWORD }}
+      BOOTSTRAP_WORKSPACE_NAME: ${{ secrets.BOOTSTRAP_WORKSPACE_NAME }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma generate
+      - run: bunx prisma migrate deploy
+      - run: bun run workspace:bootstrap

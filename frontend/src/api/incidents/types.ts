@@ -3,20 +3,12 @@
 export type IncidentSeverity = "SEV1" | "SEV2" | "SEV3" | "SEV4";
 
 export type IncidentStatus =
-  | "OPEN"
-  | "INVESTIGATING"
-  | "MITIGATING"
-  | "RESOLVING"
-  | "RESOLVED";
+  "OPEN" | "INVESTIGATING" | "MITIGATING" | "RESOLVING" | "RESOLVED";
 
 export type UserRole = "ADMIN" | "RESPONDER" | "VIEWER";
 
 export type IncidentSortBy =
-  | "createdAt"
-  | "updatedAt"
-  | "title"
-  | "severity"
-  | "status";
+  "createdAt" | "updatedAt" | "title" | "severity" | "status";
 
 export type SortOrder = "asc" | "desc";
 
@@ -29,6 +21,18 @@ export type IncidentAssignee = {
 
 export type Incident = {
   id: string;
+  number?: number | null;
+  dueAt?: string | null;
+  blockedReason?: string | null;
+  service?: string | null;
+  labels?: string[];
+  resolution?: {
+    summary: string;
+    cause: string;
+    fix: string;
+    verification: string;
+    followUp: string;
+  } | null;
   title: string;
   description: string | null;
   severity: IncidentSeverity;
@@ -43,6 +47,10 @@ export type Incident = {
 };
 
 export type IncidentListParams = {
+  due?: "overdue" | "soon";
+  label?: string;
+  service?: string;
+  queue?: "mine" | "unassigned" | "critical" | "active";
   page?: number;
   limit?: number;
   search?: string;

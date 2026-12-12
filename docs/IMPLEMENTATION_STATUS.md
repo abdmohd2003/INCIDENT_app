@@ -1,4 +1,14 @@
-# Recruiter demo implementation
+# Product and recruiter demo implementation
+
+## Current product phase: private workspaces and OpenRouter
+
+Implemented: private workspaces for internal teams and independent customer organizations, scoped membership roles, email-bound single-use invitation links, invitation-based account creation, workspace switching with session rotation and browser-cache/socket reset, member management, first-admin bootstrapping, and cross-workspace isolation of issues, team data, notifications, dashboard aggregates, AI source loading and realtime broadcasts. Concurrent admin changes retain at least one admin; role changes revoke sessions and clear/audit ineligible assignments. Existing records are migrated into a legacy workspace. Product and fictional demo installations use separate databases.
+
+The interface now calls records **issues**; existing API/database/event identifiers remain compatible. New workspace and invitation screens follow the existing app design system and were checked at five responsive widths, including 320px. OpenRouter is a real backend provider with strict schema requests, output/citation validation, pinned model selection, privacy filters, zero-price defaults, optional explicit paid-price ceilings, per-workspace and global generation budgets, bounded retries and safe error handling. Recognizable free-text credentials are redacted before queueing. Model metadata and explicit single-inference smoke-test commands are available. See [product setup](PRODUCT_SETUP.md).
+
+Local verification includes the complete backend regression suite, a final membership/realtime regression, frontend tests/types/lint, matching schema/migrations, production image builds, private-product browser workflows and organization-isolation checks. A bounded local HTTPS load check completed 300 requests with 20 concurrent clients, no failures and no cross-workspace data leaks: about 103 requests/second, p95 285ms. The workload covers scoped lists, aggregate dashboards, teams and cached mock-AI submissions, not uncached/live model throughput or a cloud capacity guarantee. Product preparation preserved users, memberships, issues and saved explanations; there were no container OOM kills or restarts.
+
+Not yet verified: an authenticated OpenRouter inference with the owner's key, real-model factual quality, the intended cloud host's capacity, and its off-host backup/restore process. Public endpoint metadata was checked without sending issue data or a real key. Unrestricted SaaS signup still needs email/account-abuse hardening and self-service account recovery; billing, SSO and multiple API replicas are not implemented. A controlled invitation-only rollout is the supported starting point. No public deployment or release-image publication has been performed. Earlier phases below describe the original portfolio demo.
 
 Work branch: `codex/recruiter-demo`. The pre-existing application edits and assessment are preserved in their own checkpoint commit.
 
@@ -35,3 +45,11 @@ Public hosting has not been performed: a host/account, owned domain/DNS, indepen
 The first correctness addition is implemented: conditional status/reopen writes and eligible-assignee checks, verified through a real responder workflow and competing-request test. A process-level shutdown regression also checks keepalive handling. The final backend suite has thirteen tests and 69 assertions.
 
 Optional further additions remain deferred: isolated writable sandboxes, a transactional notification outbox, post-incident reviews, and external integrations. These are separate additions, not claims about the initial public read-only release.
+
+## Incident explanations and small-server hosting
+
+Implemented locally: “Explain this incident” with validated evidence IDs, a dedicated BullMQ worker, durable PostgreSQL results, stale-data detection, mock/failure providers, and a Groq adapter. Real model quality has not been evaluated; mocks and fake provider HTTP transports cover the automated checks.
+
+Prepared a standalone self-hosted Dokploy profile using prebuilt images, private databases, one HTTPS origin, optional workers, bounded resources/logs/queues, smaller database pools, SQL dashboard aggregation, batched socket-session checks, AI generation budgets, and derived-record retention. Preparation preserves existing fixture timestamps and AI cache fingerprints instead of reseeding every release. See [the Dokploy guide](DOKPLOY.md).
+
+Current local verification: forty backend tests, two frontend tests, type checks, strict frontend lint, production image builds, matching migrations/schema, and the full desktop/mobile and mock-AI browser journeys through a localhost Traefik HTTPS ingress under container resource limits. The combined steady-service memory ceiling with AI is 1,792 MiB; a 4 GB/2 vCPU host is the recommended starting target including Dokploy/OS overhead. These are functional checks, not a capacity benchmark. The release-image workflow is manual and has not been dispatched. No public deployment has been performed.

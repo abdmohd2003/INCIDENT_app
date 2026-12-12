@@ -14,31 +14,45 @@ const retryStrategy = (times: number) =>
  * Rate limiting should fail quickly if Redis is unavailable rather than
  * allowing Redis commands to sit in an offline queue.
  */
-export const rateLimitRedis = new Redis(redisUrl, {
-  enableOfflineQueue: false,
-  maxRetriesPerRequest: 1,
-  retryStrategy,
-});
+const createClient = () =>
+  new Redis(redisUrl, {
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
+    retryStrategy,
+  });
 
-rateLimitRedis.on("error", (error) => {
-  logger.error({ err: error }, "Redis rate-limit client error");
-});
+// No TCP clients, heartbeats or reconnect loops are opened by Netlify functions.
+export const rateLimitRedis: Redis =
+  env.HOSTING_MODE === "serverless"
+    ? new Proxy({} as Redis, {
+        get() {
+          throw new Error("TCP Redis is disabled in serverless mode");
+        },
+      })
+    : createClient();
 
-rateLimitRedis.on("connect", () => {
-  logger.info("Redis rate-limit client connected");
-});
+if (env.HOSTING_MODE !== "serverless") {
+  rateLimitRedis.on("error", (error) => {
+    logger.error({ err: error }, "Redis rate-limit client error");
+  });
 
-rateLimitRedis.on("ready", () => {
-  logger.info("Redis rate-limit client ready");
-});
+  rateLimitRedis.on("connect", () => {
+    logger.info("Redis rate-limit client connected");
+  });
 
-rateLimitRedis.on("close", () => {
-  logger.warn("Redis rate-limit client connection closed");
-});
+  rateLimitRedis.on("ready", () => {
+    logger.info("Redis rate-limit client ready");
+  });
+
+  rateLimitRedis.on("close", () => {
+    logger.warn("Redis rate-limit client connection closed");
+  });
+}
 
 export const getRedisUrl = () => redisUrl;
 
 export async function closeRateLimitRedis() {
+  if (env.HOSTING_MODE === "serverless") return;
   // QUIT cannot be queued while the fail-fast client is still connecting.
   if (rateLimitRedis.status === "ready") await rateLimitRedis.quit();
   else rateLimitRedis.disconnect();

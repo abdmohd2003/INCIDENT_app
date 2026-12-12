@@ -10,9 +10,9 @@ export const register = async (
   next: NextFunction,
 ) => {
   try {
-    const {name, email, password } = req.body;
+    const {name, email, password, workspaceName, inviteToken } = req.body;
 
-    const result = await registerUser(name,email, password);
+    const result = await registerUser(name,email, password, { workspaceName, inviteToken });
 
     return res.status(201).json(result);
   } catch (error) {

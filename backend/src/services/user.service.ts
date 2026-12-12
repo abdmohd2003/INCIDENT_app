@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 
-export const getAllUser = async () =>{
-    return prisma.user.findMany({
+export const getAllUser = async (workspaceId: string) =>{
+    const members = await prisma.workspaceMember.findMany({ where: { workspaceId }, include: { user: {
         select:{
             id:true,
             name:true,
@@ -9,18 +9,13 @@ export const getAllUser = async () =>{
             role:true,
             createdAt:true
         },
-        orderBy:{
-            createdAt:"desc",
-        },
-    });
+    } }, orderBy: { createdAt: "asc" } });
+    return members.map(({ user, role }) => ({ ...user, role }));
 };
 
 
-export const getUserById = async (id:string) =>{
-    return prisma.user.findUnique({
-        where:{
-            id,
-        },
+export const getUserById = async (id:string, workspaceId: string) =>{
+    const member = await prisma.workspaceMember.findUnique({ where: { workspaceId_userId: { workspaceId, userId: id } }, include: { user: {
         select:{
             id:true,
             name:true,
@@ -28,5 +23,6 @@ export const getUserById = async (id:string) =>{
             role:true,
             createdAt:true
         },
-    });
+    } } });
+    return member ? { ...member.user, role: member.role } : null;
 };

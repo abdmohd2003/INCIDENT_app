@@ -1,8 +1,9 @@
+import { redisREST } from "../lib/redis-rest.js";
 import { timingSafeEqual } from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 
 import { env } from "../config/env.js";
-import { notificationQueue } from "../queues/notification.queue.js";
+import { getNotificationQueue } from "../queues/notification.queue.js";
 import { NOTIFICATION_WORKER_HEALTH_KEY } from "../queues/notification.types.js";
 import { rateLimitRedis, redisPrefix } from "../lib/redis.js";
 import { prisma } from "../lib/prisma.js";
@@ -27,21 +28,35 @@ export const ready = async (
     const [databaseResult, redisResult, queueResult, workerResult] =
       await Promise.allSettled([
         prisma.$queryRaw`SELECT 1`,
-        rateLimitRedis.ping(),
-        notificationQueue.getJobCounts(
-          "waiting",
-          "active",
-          "completed",
-          "failed",
-          "delayed",
-        ),
-        env.QUEUE_WORKER_REQUIRED
-          ? rateLimitRedis.get(`${redisPrefix}:${NOTIFICATION_WORKER_HEALTH_KEY}`)
+        env.HOSTING_MODE === "serverless"
+          ? redisREST(["PING"])
+          : rateLimitRedis.ping(),
+        env.HOSTING_MODE !== "serverless" &&
+        (env.NOTIFICATION_EMAIL_ENABLED || env.QUEUE_WORKER_REQUIRED)
+          ? getNotificationQueue().getJobCounts(
+              "waiting",
+              "active",
+              "completed",
+              "failed",
+              "delayed",
+            )
+          : Promise.resolve({
+              waiting: 0,
+              active: 0,
+              completed: 0,
+              failed: 0,
+              delayed: 0,
+            }),
+        env.HOSTING_MODE !== "serverless" && env.QUEUE_WORKER_REQUIRED
+          ? rateLimitRedis.get(
+              `${redisPrefix}:${NOTIFICATION_WORKER_HEALTH_KEY}`,
+            )
           : Promise.resolve("1"),
       ]);
 
     const databaseReady = databaseResult.status === "fulfilled";
-    const redisReady = redisResult.status === "fulfilled" && redisResult.value === "PONG";
+    const redisReady =
+      redisResult.status === "fulfilled" && redisResult.value === "PONG";
     const queueReady = queueResult.status === "fulfilled";
     const socketHealth = getSocketHealth();
     const workerReady =
@@ -51,11 +66,20 @@ export const ready = async (
     dependencyReady.set({ dependency: "redis" }, Number(redisReady));
     dependencyReady.set({ dependency: "queue" }, Number(queueReady));
     dependencyReady.set({ dependency: "worker" }, Number(workerReady));
-    dependencyReady.set({ dependency: "socketio" }, Number(socketHealth.initialized));
+    dependencyReady.set(
+      { dependency: "socketio" },
+      Number(socketHealth.initialized),
+    );
     websocketConnections.set(socketHealth.connectedClients);
 
     if (queueResult.status === "fulfilled") {
-      for (const state of ["waiting", "active", "completed", "failed", "delayed"] as const) {
+      for (const state of [
+        "waiting",
+        "active",
+        "completed",
+        "failed",
+        "delayed",
+      ] as const) {
         queueJobs.set({ state }, queueResult.value[state] ?? 0);
       }
     }
@@ -65,7 +89,7 @@ export const ready = async (
       redis: redisReady,
       queue: queueReady,
       worker: workerReady,
-      socketio: socketHealth.initialized,
+      socketio: env.HOSTING_MODE === "serverless" || socketHealth.initialized,
     };
     const isReady = Object.values(dependencies).every(Boolean);
 

@@ -26,7 +26,7 @@ const chapters = [
     label: "Resolve",
     time: "+47 min",
     title: "Close with the context intact",
-    note: "Checkout has recovered. The status changes and responder notes remain in the incident timeline.",
+    note: "Checkout has recovered. The status changes and responder notes remain in the issue timeline.",
     author: "Sam Chen",
     status: "Resolved",
     caption: "The record stays available for the next review.",
@@ -39,13 +39,13 @@ export function ResponsePreview() {
   return (
     <div
       className={styles.preview}
-      aria-label="Interactive preview of a fictional checkout incident"
+      aria-label="Interactive preview of a fictional checkout issue"
     >
       <div className={styles.previewHeader}>
         <span className={styles.previewBrand}>
           <span className={styles.statusDot} /> Response walkthrough
         </span>
-        <span>Fictional incident</span>
+        <span>Fictional issue</span>
       </div>
       <div className={styles.previewBody}>
         <div className={styles.previewMeta}>
@@ -129,7 +129,7 @@ export function ResponsePreview() {
         </div>
       </div>
       <div className={styles.previewFooter}>
-        <span>One incident. Every decision in context.</span>
+        <span>One issue. Every decision in context.</span>
         <ArrowRight size={16} />
       </div>
     </div>

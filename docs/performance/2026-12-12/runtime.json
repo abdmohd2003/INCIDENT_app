@@ -1,0 +1,94 @@
+{
+  "before": {
+    "tracelorn_benchmark-api-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 402653184,
+      "cpu_limit": 0.75
+    },
+    "tracelorn_benchmark-frontend-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 402653184,
+      "cpu_limit": 0.75
+    },
+    "tracelorn_benchmark-postgres-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 536870912,
+      "cpu_limit": 0.5
+    },
+    "tracelorn_benchmark-redis-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 268435456,
+      "cpu_limit": 0.25
+    },
+    "tracelorn_benchmark-ai-worker-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 268435456,
+      "cpu_limit": 0.5
+    }
+  },
+  "baseline_images": {
+    "tracelorn-bench-backend:before": "sha256:d9fc716a70786374e125675e2f034d1f8e0a908029bc706ddbaabeae27632d4b",
+    "tracelorn-bench-frontend:before": "sha256:14aead6741b2dd3bee1ba2f7ef65c4445e390b91c586f3086095b2c7ee9733d1"
+  },
+  "after": {
+    "tracelorn_benchmark-api-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 402653184,
+      "cpu_limit": 0.75
+    },
+    "tracelorn_benchmark-frontend-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 402653184,
+      "cpu_limit": 0.75
+    },
+    "tracelorn_benchmark-postgres-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 536870912,
+      "cpu_limit": 0.5
+    },
+    "tracelorn_benchmark-redis-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 268435456,
+      "cpu_limit": 0.25
+    },
+    "tracelorn_benchmark-ai-worker-1": {
+      "oom_killed": false,
+      "restarts": 0,
+      "health": "healthy",
+      "memory_limit": 268435456,
+      "cpu_limit": 0.5
+    }
+  },
+  "final_images": {
+    "tracelorn-bench-backend:after": "sha256:7fe66d5a684c4ba930fac4480edaa816d43943ac2f18630b4cf407eab80cfb2a",
+    "tracelorn-bench-frontend:after": "sha256:d0460f18d26e83fd64154962c17cd7e060911cbcc6822d4f0bb646efd38aca77"
+  },
+  "docker_vm": "aarch64 8 8321798144",
+  "steady_resource_snapshot": [
+    "tracelorn_benchmark-api-1 245.4MiB / 384MiB",
+    "tracelorn_benchmark-frontend-1 207.6MiB / 384MiB",
+    "tracelorn_benchmark-postgres-1 48.58MiB / 512MiB",
+    "tracelorn_benchmark-redis-1 5.645MiB / 256MiB",
+    "tracelorn_benchmark-ai-worker-1 103.4MiB / 256MiB"
+  ],
+  "source_head": "704eb9c70bd23030fc1b4f93b336e9a974d27097",
+  "source_worktree": "uncommitted changes; image IDs identify measured builds"
+}

@@ -27,7 +27,23 @@ import {
   SEVERITY_LABELS,
 } from "@/components/incidents/severity-badge";
 import { StatusBadge } from "@/components/incidents/status-badge";
-import { IncidentFormDialog } from "@/components/incidents/incident-form-dialog";
+import dynamic from "next/dynamic";
+const IncidentFormDialog = dynamic(
+  () =>
+    import("@/components/incidents/incident-form-dialog").then(
+      (m) => m.IncidentFormDialog,
+    ),
+  {
+    loading: () => (
+      <p
+        role="status"
+        className="fixed bottom-4 right-4 z-50 rounded bg-card p-3 shadow"
+      >
+        Opening issue form…
+      </p>
+    ),
+  },
+);
 import { useIncidents, useUsers } from "@/hooks/incidents/use-incidents";
 import { useCan } from "@/lib/auth/use-can";
 import type {
@@ -98,6 +114,8 @@ export default function IncidentsPage() {
   const page = parsePage(rawPage);
   const assigneeId = rawAssigneeId || undefined;
   const createOpen = searchParams.get("create") === "1";
+  const [formLoaded, setFormLoaded] = useState(createOpen);
+  if (createOpen && !formLoaded) setFormLoaded(true);
   const debouncedSearch = useDebouncedValue(search);
 
   const updateListParams = useCallback(
@@ -207,9 +225,7 @@ export default function IncidentsPage() {
     <div className="workspace-page">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-            Incidents
-          </h1>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">Issues</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Find an issue, see its impact, and follow the response.
           </p>
@@ -220,19 +236,18 @@ export default function IncidentsPage() {
             onClick={() => updateListParams({ create: "1" })}
           >
             <Plus />
-            Create incident
+            Create issue
           </Button>
         ) : (
           <p className="max-w-sm text-sm text-muted-foreground" role="note">
-            You’re exploring as a viewer. Open any incident to read its
-            response.
+            You’re exploring as a viewer. Open any issue to read its response.
           </p>
         )}
       </header>
 
       <section
         className="mb-4 rounded-lg border border-border bg-card p-3"
-        aria-label="Incident filters"
+        aria-label="Issue filters"
       >
         <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
           <div className="relative col-span-2 min-w-0 flex-1 sm:basis-56">
@@ -240,7 +255,7 @@ export default function IncidentsPage() {
             <Input
               value={search}
               maxLength={100}
-              aria-label="Search incidents"
+              aria-label="Search issues"
               onChange={(event) => {
                 const value = event.target.value;
                 updateListParams({ search: value || undefined, page: "1" });
@@ -390,7 +405,7 @@ export default function IncidentsPage() {
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Showing {showingFrom}–{showingTo} of {total} incidents
+          Showing {showingFrom}–{showingTo} of {total} issues
         </p>
         {isFetching && !isLoading && (
           <p className="text-xs text-muted-foreground">Updating...</p>
@@ -399,7 +414,7 @@ export default function IncidentsPage() {
 
       {isLoading ? (
         <div className="rounded-lg border border-border bg-card p-8 text-center">
-          <p className="text-sm text-muted-foreground">Loading incidents...</p>
+          <p className="text-sm text-muted-foreground">Loading issues...</p>
         </div>
       ) : isError ? (
         <div
@@ -407,14 +422,12 @@ export default function IncidentsPage() {
           className="rounded-lg border border-destructive/30 bg-card p-8 text-center"
         >
           <p className="text-sm text-destructive">
-            {error instanceof Error
-              ? error.message
-              : "Failed to load incidents."}
+            {error instanceof Error ? error.message : "Failed to load issues."}
           </p>
         </div>
       ) : incidents.length === 0 ? (
         <div className="rounded-lg border border-border bg-card p-8 text-center">
-          <p className="text-sm font-medium">No incidents found.</p>
+          <p className="text-sm font-medium">No issues found.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Try clearing the search or choosing a different filter.
           </p>
@@ -422,11 +435,11 @@ export default function IncidentsPage() {
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="overflow-x-auto">
-            <table className="incident-table w-full min-w-212.5 text-sm">
+            <table className="issue-table w-full min-w-212.5 text-sm">
               <thead className="border-b border-border bg-muted/30">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                    Incident
+                    Issue
                   </th>
                   <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                     Severity
@@ -529,7 +542,7 @@ export default function IncidentsPage() {
         </div>
       )}
 
-      {canWrite && (
+      {canWrite && (createOpen || formLoaded) && (
         <IncidentFormDialog
           mode="create"
           open={createOpen}

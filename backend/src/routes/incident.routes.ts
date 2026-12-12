@@ -1,10 +1,14 @@
-// 
+//
 
+import issueWorkRoutes from "./issue-work.routes.js";
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { authorize } from "../middleware/role.middleware.js";
 import { validateQuery } from "../middleware/validate.middleware.js";
-import { validateBody, validateParams } from "../middleware/validate.middleware.js";
+import {
+  validateBody,
+  validateParams,
+} from "../middleware/validate.middleware.js";
 import {
   assignIncidentBodySchema,
   createIncidentBodySchema,
@@ -15,6 +19,10 @@ import {
 } from "../validation/incident.validation.js";
 import { getIncidentEventsController } from "../controllers/timeline.controller.js";
 import { getDashboardStatsController } from "../controllers/dashboard.controller.js";
+import {
+  getExplanation,
+  requestExplanation,
+} from "../controllers/explanation.controller.js";
 
 import {
   changeIncedentStatus,
@@ -30,6 +38,8 @@ const router = Router();
 
 router.use(authenticate);
 
+router.use("/:id/work", issueWorkRoutes);
+
 router.post(
   "/",
   authorize("ADMIN", "RESPONDER"),
@@ -38,8 +48,26 @@ router.post(
 );
 router.get("/", validateQuery(getIncidentsQuerySchema), getIncidentsController);
 router.get("/stats", getDashboardStatsController);
-router.get("/:id/events", validateParams(incidentIdParamsSchema), getIncidentEventsController);
-router.get("/:id", validateParams(incidentIdParamsSchema), getIncidentByIdController);
+router.get(
+  "/:id/explanation",
+  validateParams(incidentIdParamsSchema),
+  getExplanation,
+);
+router.post(
+  "/:id/explanation",
+  validateParams(incidentIdParamsSchema),
+  requestExplanation,
+);
+router.get(
+  "/:id/events",
+  validateParams(incidentIdParamsSchema),
+  getIncidentEventsController,
+);
+router.get(
+  "/:id",
+  validateParams(incidentIdParamsSchema),
+  getIncidentByIdController,
+);
 router.put(
   "/:id",
   authorize("ADMIN", "RESPONDER"),

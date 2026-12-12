@@ -17,7 +17,25 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { IncidentFormDialog } from "@/components/incidents/incident-form-dialog";
+import dynamic from "next/dynamic";
+const IncidentFormDialog = dynamic(
+  () =>
+    import("@/components/incidents/incident-form-dialog").then(
+      (m) => m.IncidentFormDialog,
+    ),
+  {
+    loading: () => (
+      <p
+        role="status"
+        className="fixed bottom-4 right-4 z-50 rounded bg-card p-3 shadow"
+      >
+        Opening issue form…
+      </p>
+    ),
+  },
+);
+import { IssueWorkPanel } from "@/components/incidents/issue-work-panel";
+import { IncidentExplanation } from "@/components/incidents/incident-explanation";
 import { SeverityBadge } from "@/components/incidents/severity-badge";
 import { StatusBadge } from "@/components/incidents/status-badge";
 import { StatusStepper } from "@/components/incidents/status-stepper";
@@ -78,13 +96,15 @@ export default function IncidentDetailsPage() {
   const reopenMutation = useReopenIncident(id);
   const assignMutation = useAssignIncident(id);
   const [editOpen, setEditOpen] = useState(false);
+  const [formLoaded, setFormLoaded] = useState(false);
+
   const [comment, setComment] = useState("");
   const commentMutation = useAddIncidentComment(id);
 
   if (isLoading) {
     return (
       <div className="workspace-page" role="status">
-        <p className="text-sm text-muted-foreground">Loading incident...</p>
+        <p className="text-sm text-muted-foreground">Loading issue...</p>
       </div>
     );
   }
@@ -95,7 +115,7 @@ export default function IncidentDetailsPage() {
         <Link href="/incidents" className="mb-5 inline-flex">
           <Button type="button" variant="ghost">
             <ArrowLeft />
-            Back to incidents
+            Back to issues
           </Button>
         </Link>
         <div
@@ -103,9 +123,7 @@ export default function IncidentDetailsPage() {
           className="rounded-lg border border-destructive/30 bg-card p-6"
         >
           <p className="text-sm text-destructive">
-            {error instanceof Error
-              ? error.message
-              : "Failed to load incident."}
+            {error instanceof Error ? error.message : "Failed to load issue."}
           </p>
         </div>
       </div>
@@ -118,11 +136,11 @@ export default function IncidentDetailsPage() {
         <Link href="/incidents" className="mb-5 inline-flex">
           <Button type="button" variant="ghost">
             <ArrowLeft />
-            Back to incidents
+            Back to issues
           </Button>
         </Link>
         <div className="rounded-lg border border-border bg-card p-6">
-          <p className="text-sm font-medium">Incident not found.</p>
+          <p className="text-sm font-medium">Issue not found.</p>
         </div>
       </div>
     );
@@ -139,12 +157,12 @@ export default function IncidentDetailsPage() {
     if (!nextStatus) return;
     try {
       await statusMutation.mutateAsync({ status: nextStatus });
-      toast.success(`Incident moved to ${STATUS_LABELS[nextStatus]}.`);
+      toast.success(`Issue moved to ${STATUS_LABELS[nextStatus]}.`);
     } catch (mutationError) {
       toast.error(
         mutationError instanceof Error
           ? mutationError.message
-          : "Failed to update incident status.",
+          : "Failed to update issue status.",
       );
     }
   };
@@ -152,12 +170,12 @@ export default function IncidentDetailsPage() {
   const reopen = async () => {
     try {
       await reopenMutation.mutateAsync();
-      toast.success("Incident reopened and moved to Open.");
+      toast.success("Issue reopened and moved to Open.");
     } catch (mutationError) {
       toast.error(
         mutationError instanceof Error
           ? mutationError.message
-          : "Failed to reopen incident.",
+          : "Failed to reopen issue.",
       );
     }
   };
@@ -165,12 +183,12 @@ export default function IncidentDetailsPage() {
   const assign = async (userId: string) => {
     try {
       await assignMutation.mutateAsync(userId);
-      toast.success("Incident assigned.");
+      toast.success("Issue assigned.");
     } catch (mutationError) {
       toast.error(
         mutationError instanceof Error
           ? mutationError.message
-          : "Failed to assign incident.",
+          : "Failed to assign issue.",
       );
     }
   };
@@ -197,7 +215,7 @@ export default function IncidentDetailsPage() {
       <Link href="/incidents" className="mb-5 inline-flex">
         <Button type="button" variant="ghost">
           <ArrowLeft />
-          Back to incidents
+          Back to issues
         </Button>
       </Link>
 
@@ -227,7 +245,7 @@ export default function IncidentDetailsPage() {
                   <Loader2 className="animate-spin" />
                 )}
                 {nextStatus === "RESOLVED"
-                  ? "Resolve incident"
+                  ? "Resolve issue"
                   : `Move to ${STATUS_LABELS[nextStatus]}`}
               </Button>
             )}
@@ -240,13 +258,16 @@ export default function IncidentDetailsPage() {
                 {reopenMutation.isPending && (
                   <Loader2 className="animate-spin" />
                 )}
-                Reopen incident
+                Reopen issue
               </Button>
             )}
             <Button
               type="button"
               variant="outline"
-              onClick={() => setEditOpen(true)}
+              onClick={() => {
+                setFormLoaded(true);
+                setEditOpen(true);
+              }}
             >
               Edit
             </Button>
@@ -257,12 +278,12 @@ export default function IncidentDetailsPage() {
       {isDemo && `/incidents/${id}` === DEMO_SCENARIO_PATH && (
         <section
           className="mb-6 rounded-lg border border-primary/25 bg-primary/5 p-4"
-          aria-label="Sample incident guide"
+          aria-label="Sample issue guide"
         >
           <h2 className="text-sm font-medium">Inside the sample response</h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             Start with the impact, read the responder notes, then follow the
-            timeline. This fictional incident was resolved in 47 minutes.
+            timeline. This fictional issue was resolved in 47 minutes.
           </p>
           <nav
             aria-label="Response sections"
@@ -287,9 +308,11 @@ export default function IncidentDetailsPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-6">
+          <IncidentExplanation incidentId={id} />
+          <IssueWorkPanel issue={incident} canWrite={canMutate} />
           <section
             id="incident-context"
-            className="rounded-lg border border-border bg-card p-5"
+            className="scroll-mt-24 rounded-lg border border-border bg-card p-5"
           >
             <h2 className="mb-4 font-semibold">Impact and context</h2>
             <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
@@ -319,7 +342,8 @@ export default function IncidentDetailsPage() {
                 {comments.map((item) => (
                   <article
                     key={item.id}
-                    className="border-b border-border pb-4 last:border-0 last:pb-0"
+                    id={`comment-${item.id}`}
+                    className="scroll-mt-24 border-b border-border pb-4 last:border-0 last:pb-0"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <p className="text-sm font-medium">{item.user.name}</p>
@@ -346,6 +370,30 @@ export default function IncidentDetailsPage() {
                 <label htmlFor="incident-comment" className="sr-only">
                   Add a comment
                 </label>
+                {canMutate && (
+                  <label className="mb-3 block space-y-2 text-sm">
+                    Mention a teammate
+                    <select
+                      aria-label="Mention a teammate"
+                      className="min-h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value)
+                          setComment(
+                            (text) =>
+                              `${text}${text && !text.endsWith(" ") ? " " : ""}@${e.target.value} `,
+                          );
+                      }}
+                    >
+                      <option value="">Choose a teammate</option>
+                      {usersData?.users.map((person) => (
+                        <option key={person.id} value={person.email}>
+                          {person.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <Textarea
                   id="incident-comment"
                   value={comment}
@@ -405,7 +453,11 @@ export default function IncidentDetailsPage() {
                           : Activity;
 
                   return (
-                    <li key={event.id} className="flex gap-3">
+                    <li
+                      key={event.id}
+                      id={`event-${event.id}`}
+                      className="flex scroll-mt-24 gap-3"
+                    >
                       <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground">
                         <EventIcon className="size-3.5" />
                       </span>
@@ -470,7 +522,7 @@ export default function IncidentDetailsPage() {
                     Assign to
                   </span>
                   <select
-                    aria-label="Assign incident to a user"
+                    aria-label="Assign issue to a user"
                     value={incident.assignedToId ?? ""}
                     onChange={(event) => {
                       if (event.target.value) void assign(event.target.value);
@@ -504,12 +556,12 @@ export default function IncidentDetailsPage() {
           </section>
 
           <section className="rounded-lg border border-border bg-card p-5">
-            <h2 className="mb-4 font-semibold">Incident record</h2>
+            <h2 className="mb-4 font-semibold">Issue record</h2>
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs text-muted-foreground">Incident ID</dt>
+                <dt className="text-xs text-muted-foreground">Issue ID</dt>
                 <dd className="mt-1 break-all font-mono text-xs">
-                  {incident.id}
+                  {incident.number ? `TRC-${incident.number}` : incident.id}
                 </dd>
               </div>
               <div>
@@ -543,12 +595,14 @@ export default function IncidentDetailsPage() {
         </aside>
       </div>
 
-      <IncidentFormDialog
-        mode="edit"
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        incident={incident}
-      />
+      {(editOpen || formLoaded) && (
+        <IncidentFormDialog
+          mode="edit"
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          incident={incident}
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useAuthConfig } from "@/lib/auth/use-auth-config";
 
 export function DemoEntryButton({
   className = "",
@@ -14,6 +15,7 @@ export function DemoEntryButton({
   label?: string;
 }) {
   const { enterDemo, isAuthenticated, isLoading } = useAuth();
+  const config = useAuthConfig();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -21,6 +23,7 @@ export function DemoEntryButton({
     setPending(true);
     setError("");
     try {
+      if (!config.data?.demoEnabled && !isAuthenticated) { router.push(config.data?.registrationEnabled ? "/register" : "/login"); return; }
       if (!isAuthenticated) await enterDemo();
       router.push(destination);
     } catch (failure) {
@@ -37,7 +40,7 @@ export function DemoEntryButton({
       <button
         type="button"
         className={className}
-        disabled={pending || isLoading}
+        disabled={pending || isLoading || config.isPending}
         onClick={() => void enter()}
       >
         {pending ? (
@@ -46,7 +49,7 @@ export function DemoEntryButton({
             Opening demo…
           </>
         ) : (
-          label
+          config.data?.demoEnabled ? label : isAuthenticated ? "Open your workspace" : config.data?.registrationEnabled ? "Create your workspace" : "Sign in to your workspace"
         )}
       </button>
       {error && (
@@ -56,4 +59,9 @@ export function DemoEntryButton({
       )}
     </div>
   );
+}
+
+export function HomeAccessNote() {
+  const config = useAuthConfig();
+  return <span>{config.data?.demoEnabled ? "No signup · Read-only demo · Fictional data" : "Private workspaces · Team roles · Saved issue history"}</span>;
 }

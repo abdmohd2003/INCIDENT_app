@@ -10,10 +10,10 @@ export function AuthenticatedRealtimeProvider({
 }: {
   children: ReactNode;
 }) {
-  const { user } = useAuth();
+  const { user, workspace } = useAuth();
 
   return (
-    <RealtimeProvider userId={user?.id ?? null}>
+    <RealtimeProvider key={`${user?.id}:${workspace?.id}`} userId={user?.id ?? null}>
       {children}
     </RealtimeProvider>
   );

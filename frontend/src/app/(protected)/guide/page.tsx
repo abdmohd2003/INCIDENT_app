@@ -1,4 +1,6 @@
+"use client";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth/auth-context";
 import { ArrowRight } from "lucide-react";
 import { DEMO_SCENARIO_PATH } from "@/lib/project";
 import {
@@ -11,12 +13,13 @@ import {
 } from "@/components/incidents/status-stepper";
 import { StatusBadge } from "@/components/incidents/status-badge";
 export default function GuidePage() {
+  const { isDemo } = useAuth();
   return (
     <div className="workspace-page max-w-5xl">
       <header>
         <h1>Getting started</h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-          An incident is a service problem that needs people to work together.
+          An issue is a problem that needs people to work together.
           Tracelorn keeps the issue, its owner, and the response history in one
           place.
         </p>
@@ -29,9 +32,9 @@ export default function GuidePage() {
           {[
             {
               title: "Read what happened",
-              body: "Open an incident. Its description explains the issue and its impact on users.",
+              body: "Open an issue. Its description explains the issue and its impact on users.",
               href: "/incidents",
-              link: "Browse incidents",
+              link: "Browse issues",
             },
             {
               title: "See who is responding",
@@ -42,8 +45,8 @@ export default function GuidePage() {
             {
               title: "Follow the evidence",
               body: "Comments capture responder notes. The timeline records changes, who made them, and when they happened.",
-              href: DEMO_SCENARIO_PATH,
-              link: "Follow the checkout response",
+              href: isDemo ? DEMO_SCENARIO_PATH : "/incidents",
+              link: isDemo ? "Follow the checkout response" : "Open your issue list",
             },
           ].map((step, i) => (
             <li key={step.title} className="flex gap-4">
@@ -114,12 +117,12 @@ export default function GuidePage() {
         </section>
       </div>
       <section className="mt-8 rounded-xl bg-muted p-6">
-        <h2 className="font-medium">Exploring the public demo</h2>
+        <h2 className="font-medium">{isDemo ? "Exploring the public demo" : "Working with your team"}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-          All incidents and people are fictional. You can search, filter, read
-          responses, and mark your own notifications as read. Incident editing
+          {isDemo ? <>All issues and people are fictional. You can search, filter, read
+          responses, and mark your own notifications as read. Issue editing
           is reserved for responders and administrators. Your notification read
-          state is private to your demo session.
+          state is private to your demo session.</> : <>Create an issue from the issue list, describe the impact, and assign a responder. Admins invite people from Team and choose their access. Use the workspace name in the sidebar to create or switch workspaces. The AI explanation summarizes recorded evidence; check it against the source before acting.</>}
         </p>
         <Link
           href="/dashboard"
