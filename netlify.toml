@@ -26,3 +26,8 @@
   command = "echo 'Deploy previews are disabled for the private product'; exit 1"
 [context.branch-deploy]
   command = "echo 'Branch deploys are disabled for the private product'; exit 1"
+
+
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
