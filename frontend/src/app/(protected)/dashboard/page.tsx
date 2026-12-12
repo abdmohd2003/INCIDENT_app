@@ -9,15 +9,7 @@ import {
   Clock3,
   RotateCcw,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { DailyIssueChart } from "@/components/dashboard/daily-issue-chart";
 
 import { Button } from "@/components/ui/button";
 import { SeverityBadge } from "@/components/incidents/severity-badge";
@@ -116,8 +108,8 @@ export default function DashboardPage() {
 
       {noIncidents && (
         <section className="min-w-0 rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
-          No issues have been recorded yet. Create an issue to start
-          tracking response activity.
+          No issues have been recorded yet. Create an issue to start tracking
+          response activity.
         </section>
       )}
 
@@ -238,60 +230,7 @@ export default function DashboardPage() {
             role="img"
             aria-label="Bar chart of issues created over the last 14 days"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data.daily}
-                margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-              >
-                <CartesianGrid
-                  stroke="var(--border)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(value: string) =>
-                    new Date(`${value}T00:00:00Z`).toLocaleDateString(
-                      undefined,
-                      { month: "numeric", day: "numeric", timeZone: "UTC" },
-                    )
-                  }
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  minTickGap={12}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  width={32}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  labelFormatter={(value) =>
-                    new Date(`${value}T00:00:00Z`).toLocaleDateString(
-                      undefined,
-                      { dateStyle: "medium", timeZone: "UTC" },
-                    )
-                  }
-                  contentStyle={{
-                    background: "var(--card)",
-                    borderColor: "var(--border)",
-                    borderRadius: 6,
-                    color: "var(--foreground)",
-                  }}
-                  cursor={{ fill: "var(--muted)" }}
-                />
-                <Bar
-                  dataKey="count"
-                  name="Issues"
-                  fill="var(--primary)"
-                  radius={[3, 3, 0, 0]}
-                  maxBarSize={28}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <DailyIssueChart daily={data.daily} />
           </div>
         </div>
 

@@ -59,7 +59,7 @@ def main():
         account = accounts[index % 2]
         started = time.perf_counter()
         try:
-            operation = (index // 2) % 4
+            operation = (index // 2) % 7
             if operation == 0:
                 data, _ = request("/incidents?limit=100", account["cookie"])
                 assert data["data"] and all(item["workspaceId"] == account["workspace"] for item in data["data"])
@@ -69,9 +69,19 @@ def main():
             elif operation == 2:
                 data, _ = request("/users", account["cookie"])
                 assert [item["id"] for item in data["users"]] == [account["user"]]
-            else:
+            elif operation == 3:
                 data, _ = request(f"/incidents/{account['issue']}/explanation", account["cookie"], "POST")
                 assert data["cached"], "Load must reuse saved explanations."
+            elif operation == 4:
+                data, _ = request("/productivity/insights", account["cookie"])
+                assert data["unassigned"] == 1 and sum(item["count"] for item in data["workload"]) == 1
+            elif operation == 5:
+                data, _ = request("/productivity/views", account["cookie"])
+                assert data["views"] == []
+            else:
+                data, _ = request(f"/incidents/{account['issue']}/work", account["cookie"])
+                assert data["tasks"] == [] and data["attachments"] == [] and not data["watching"]
+
             return (time.perf_counter() - started) * 1000, None
         except urllib.error.HTTPError as error:
             return (time.perf_counter() - started) * 1000, f"HTTP {error.code}"
@@ -89,8 +99,8 @@ def main():
               "elapsed_seconds": round(elapsed, 2), "requests_per_second": round(args.requests / elapsed, 2),
               "latency_ms": {"p50": percentile(0.5), "p95": percentile(0.95), "p99": percentile(0.99), "max": round(max(latencies), 1)},
               "failures": len(failures), "failure_types": sorted(set(failures)), "organizations": 2,
-              "workload": ["scoped issue lists", "dashboard SQL aggregates", "team lists", "cached mock-AI submissions"],
-              "limits": "Local Docker/HTTPS baseline, not a hosted capacity guarantee or live-AI load test."}
+              "workload": ["scoped issue lists", "dashboard SQL aggregates", "team lists", "cached mock-AI submissions", "workspace insights", "saved views", "issue work"],
+              "limits": "Local test environment; not a hosted capacity guarantee or live-AI load test."}
     target = Path(args.report)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, indent=2) + "\n")

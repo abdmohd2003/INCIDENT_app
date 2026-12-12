@@ -1,6 +1,8 @@
 "use client";
 import {
   Bell,
+  ListTodo,
+  Settings,
   LayoutDashboard,
   BookOpen,
   ShieldAlert,
@@ -14,6 +16,12 @@ import { Brand } from "@/components/brand";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-context";
 const navigation = [
+  {
+    label: "My Work",
+    href: "/work",
+    icon: ListTodo,
+    detail: "Your daily queue",
+  },
   {
     label: "Overview",
     href: "/dashboard",
@@ -31,6 +39,24 @@ const navigation = [
     href: "/notifications",
     icon: Bell,
     detail: "Your latest updates",
+  },
+  {
+    label: "Insights",
+    href: "/insights",
+    icon: LayoutDashboard,
+    detail: "Workload and bottlenecks",
+  },
+  {
+    label: "Account",
+    href: "/settings/account",
+    icon: Users,
+    detail: "Profile and sessions",
+  },
+  {
+    label: "Workspace tools",
+    href: "/settings/tools",
+    icon: Settings,
+    detail: "Templates and automation",
   },
   {
     label: "Team",
@@ -69,11 +95,23 @@ export function Sidebar({
           <X size={18} />
         </button>
       </div>
-      <Link href={isDemo ? "/settings/team" : "/settings/workspaces"} title={workspace?.name} onClick={onNavigate} className="mx-4 mb-7 block min-h-16 rounded-lg border border-border bg-background px-3 py-3 transition-colors hover:bg-muted">
-        <p className="truncate text-sm font-medium">{workspace?.name ?? "Your workspace"}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{isDemo ? "Read-only demo" : "Switch or create a workspace"}</p>
+      <Link
+        href={isDemo ? "/settings/team" : "/settings/workspaces"}
+        title={workspace?.name}
+        onClick={onNavigate}
+        className="mx-4 mb-7 block min-h-16 rounded-lg border border-border bg-background px-3 py-3 transition-colors hover:bg-muted"
+      >
+        <p className="truncate text-sm font-medium">
+          {workspace?.name ?? "Your workspace"}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {isDemo ? "Read-only demo" : "Switch or create a workspace"}
+        </p>
       </Link>
-      <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3">
+      <nav
+        aria-label="Main navigation"
+        className="flex-1 space-y-1 overflow-y-auto px-3"
+      >
         {navigation.map((item) => {
           const Icon = item.icon;
           const active =
@@ -111,9 +149,13 @@ export function Sidebar({
         </Link>
       </nav>
       <div className="m-4 rounded-lg bg-muted/60 p-4">
-        <p className="text-sm font-medium">{isDemo ? "Built by Abdullah" : "Workspace access"}</p>
+        <p className="text-sm font-medium">
+          {isDemo ? "Built by Abdullah" : "Workspace access"}
+        </p>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
-          {isDemo ? "A full-stack portfolio project, from response to recovery." : "Invite your team and choose who can view, respond, or administer."}
+          {isDemo
+            ? "A full-stack portfolio project, from response to recovery."
+            : "Invite your team and choose who can view, respond, or administer."}
         </p>
         <Link
           href={isDemo ? "/about" : "/settings/team"}

@@ -4,6 +4,8 @@
 
 A workspace for tracking operational issues, ownership, investigation, recovery, and response decisions. Use one private workspace for an internal team or separate workspaces for independent organizations. Start with the [product and OpenRouter setup](docs/PRODUCT_SETUP.md).
 
+For hosting without a payment card or VPS, follow the [Netlify + Neon + Upstash setup](docs/DEPLOY_FREE.md). It uses durable background jobs, free-only OpenRouter routing and minute-by-minute change checks; the Docker profile remains available.
+
 The public demo uses fictional data and one-click VIEWER access. Visitors can explore the dashboard, search incidents, follow a resolved checkout outage, read comments and timeline events, inspect team roles, and manage their own notification read states. Incident data is read-only, registration is disabled, and demo mode cannot send email.
 
 ![Incident workspace with a guided scenario and operational dashboard](docs/screenshots/dashboard.png)

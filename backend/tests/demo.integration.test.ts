@@ -70,6 +70,15 @@ suite("public demo integration", () => {
     expect((await request("/notifications")).status).toBe(401);
   });
 
+  test("shared demo accounts expose only the current visitor session", async () => {
+    const a = await (await request("/auth/sessions", first.token)).json();
+    const b = await (await request("/auth/sessions", second.token)).json();
+    expect(a.sessions).toHaveLength(1);
+    expect(b.sessions).toHaveLength(1);
+    expect(a.sessions[0].id).not.toBe(b.sessions[0].id);
+    expect(a.sessions[0].id).toBe(a.currentSessionId);
+  });
+
   test("direct API access cannot bypass the authenticated frontend proxy", async () => {
     const response = await fetch(`${base}/api/v1/auth/demo`, { method: "POST" });
     expect(response.status).toBe(403);

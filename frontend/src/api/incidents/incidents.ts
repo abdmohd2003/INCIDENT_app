@@ -20,6 +20,10 @@ import type {
 const buildQueryString = (params: IncidentListParams = {}) => {
   const searchParams = new URLSearchParams();
 
+  if (params.due) searchParams.set("due", params.due);
+  if (params.label) searchParams.set("label", params.label);
+  if (params.service) searchParams.set("service", params.service);
+  if (params.queue) searchParams.set("queue", params.queue);
   if (params.page) searchParams.set("page", String(params.page));
   if (params.limit) searchParams.set("limit", String(params.limit));
   if (params.search) searchParams.set("search", params.search);
@@ -39,9 +43,7 @@ const buildQueryString = (params: IncidentListParams = {}) => {
 export async function getIncidents(
   params: IncidentListParams = {},
 ): Promise<IncidentsResponse> {
-  return apiClient<IncidentsResponse>(
-    `/incidents${buildQueryString(params)}`,
-  );
+  return apiClient<IncidentsResponse>(`/incidents${buildQueryString(params)}`);
 }
 
 export async function getIncident(id: string): Promise<IncidentResponse> {
@@ -83,9 +85,12 @@ export async function updateIncidentStatus(
 }
 
 export async function reopenIncident(id: string): Promise<IncidentResponse> {
-  const response = await apiClient<{ message: string; incident: Incident }>(`/incidents/${id}/reopen`, {
-    method: "POST",
-  });
+  const response = await apiClient<{ message: string; incident: Incident }>(
+    `/incidents/${id}/reopen`,
+    {
+      method: "POST",
+    },
+  );
   return response.incident;
 }
 
@@ -107,22 +112,17 @@ export async function assignIncident(
 export async function getIncidentComments(
   id: string,
 ): Promise<IncidentCommentsResponse> {
-  return apiClient<IncidentCommentsResponse>(
-    `/incidents/${id}/comments`,
-  );
+  return apiClient<IncidentCommentsResponse>(`/incidents/${id}/comments`);
 }
 
 export async function addIncidentComment(
   id: string,
   content: string,
 ): Promise<{ message: string }> {
-  return apiClient<{ message: string }>(
-    `/incidents/${id}/comments`,
-    {
-      method: "POST",
-      body: JSON.stringify({ content }),
-    },
-  );
+  return apiClient<{ message: string }>(`/incidents/${id}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
 }
 
 export async function getIncidentEvents(

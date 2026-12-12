@@ -55,6 +55,13 @@ jobs:
       - run: bunx prisma migrate deploy
       - run: bun run typecheck
       - run: bun run test
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Verify no-card serverless profile with simulated Upstash and AI
+        env:
+          RUN_SERVERLESS_TESTS: "true"
+        run: node --import tsx --test serverless-tests/profile.ts serverless-tests/platform.mjs
       - run: bun run build
       - run: bun audit --audit-level=high
 
@@ -91,6 +98,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r scripts/requirements-browser.txt
       - run: python -m unittest discover -s scripts/tests -v
+      - run: python scripts/check_netlify.py
       - run: python -m playwright install --with-deps chromium
       - name: Check Dokploy resource and network invariants
         run: python scripts/check_dokploy.py
@@ -116,6 +124,7 @@ jobs:
           docker compose -f docker-compose.dokploy.yml -f docker-compose.dokploy.local.yml up -d --wait --wait-timeout 180
           python scripts/product_browser_smoke.py --base-url https://localhost:13443 --allow-write --artifacts /tmp/browser-artifacts/product
           python scripts/product_load.py --base-url https://localhost:13443 --allow-write --requests 300 --concurrency 20 --report /tmp/browser-artifacts/product/load.json
+          python scripts/productivity_browser_smoke.py --base-url https://localhost:13443 --allow-write --artifacts /tmp/browser-artifacts/productivity
           python scripts/check_dokploy_runtime.py --report /tmp/browser-artifacts/product/dokploy-runtime.json
       - name: Show service state on failure
         if: failure()

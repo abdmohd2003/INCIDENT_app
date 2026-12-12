@@ -64,5 +64,20 @@ assert urlparse(alternate["services"]["frontend"]["environment"]["API_INTERNAL_U
 steady = ["postgres", "redis", "api", "frontend", "ai-worker"]
 memory = sum(int(services[name]["mem_limit"]) for name in steady)
 assert memory <= 2 * 1024**3, "Application budgets leave insufficient room for Dokploy on a small VM"
+# The real-product template must compose into private workspaces with hosted AI,
+# without exposing provider credentials to the frontend.
+product_template = dict(line.split("=", 1) for line in (root / "docker/product.production.env.example").read_text().splitlines() if line and not line.startswith("#"))
+product_configuration = json.loads(subprocess.run(command, cwd=root, env={**environment, **product_template}, text=True, capture_output=True, check=True).stdout)
+product_services = product_configuration["services"]
+assert product_services["api"]["environment"]["DEMO_MODE"] == "false"
+assert product_services["prepare"]["environment"]["DEMO_MODE"] == "false"
+assert product_services["api"]["environment"]["REGISTRATION_ENABLED"] == "false"
+for name in ["api", "ai-worker"]:
+    actual = product_services[name]["environment"]
+    assert actual["AI_ENABLED"] == "true" and actual["AI_PROVIDER"] == "openrouter"
+    assert actual["OPENROUTER_MAX_PROMPT_PRICE"] == "0" and actual["OPENROUTER_MAX_COMPLETION_PRICE"] == "0"
+    assert actual["OPENROUTER_REASONING_EFFORT"] == "low"
+assert "OPENROUTER_API_KEY" not in product_services["frontend"]["environment"]
+assert product_services["frontend"]["environment"]["APP_ORIGIN"] == "https://app.your-domain.example"
 print(json.dumps({"result": "passed", "steady_memory_budget_mib": memory // 1024**2,
     "services": steady, "host_ports": 0, "on_host_builds": 0, "optional_email_worker": True}))

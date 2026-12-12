@@ -1,3 +1,4 @@
+import { enqueueDurableEmail } from "../serverless/jobs.js";
 import { Queue } from "bullmq";
 
 import { env } from "../config/env.js";
@@ -15,9 +16,7 @@ let queue: Queue<NotificationEmailJobData> | undefined;
 
 export function getNotificationQueue() {
   if (queue) return queue;
-  queue = new Queue<NotificationEmailJobData>(
-  NOTIFICATION_QUEUE_NAME,
-  {
+  queue = new Queue<NotificationEmailJobData>(NOTIFICATION_QUEUE_NAME, {
     connection: {
       url: getRedisUrl(),
       maxRetriesPerRequest: 1,
@@ -39,10 +38,9 @@ export function getNotificationQueue() {
         count: env.QUEUE_HISTORY_COUNT,
       },
     },
-  },
-  );
+  });
   queue.on("error", (error) => {
-  logger.error({ err: error }, "Notification queue error");
+    logger.error({ err: error }, "Notification queue error");
   });
   return queue;
 }
@@ -55,6 +53,7 @@ export async function closeNotificationQueue() {
 export const enqueueNotificationEmail = async (
   data: NotificationEmailJobData,
 ) => {
+  if (env.HOSTING_MODE === "serverless") return enqueueDurableEmail(data);
   return getNotificationQueue().add("send-notification-email", data, {
     jobId: `notification-${data.notificationId}`,
   });

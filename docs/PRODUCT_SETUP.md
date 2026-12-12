@@ -1,8 +1,12 @@
 # Tracelorn: private workspaces and OpenRouter
 
+For free hosting without a payment card or VPS, use [the Netlify + Neon + Upstash guide](DEPLOY_FREE.md). This document covers the Docker/server profile.
+
 Tracelorn supports a single internal team and multiple separate organizations. Each workspace has its own issues, team roles, notifications, dashboard aggregates, realtime room and AI generation allowance. One account can belong to several workspaces with different roles. Public demo mode remains available as a separate installation with fictional, read-only data. The interface calls records **issues**; existing `/incidents` API paths, database tables and event identifiers remain compatible.
 
-This is a working product foundation, not a claim of completed enterprise certification or unlimited scale. Use one API instance with PostgreSQL and Redis. Billing/subscriptions, SSO, self-service account recovery, email verification for open registration, and multi-instance socket coordination are not implemented. Keep signup invitation-only for a controlled rollout; do not advertise verified email identities. Invitation links are bearer secrets, tied to one email, valid for seven days, stored hashed and consumed once. Share them privately. The app does not send invitation messages.
+This is a working product foundation, not a claim of completed enterprise certification or unlimited scale. Use one API instance with PostgreSQL and Redis. Billing/subscriptions, SSO, and multi-instance socket coordination are not implemented. Self-service recovery and email verification require configured SMTP delivery; verification is available but is not enforced at signup. Keep signup invitation-only for a controlled rollout; do not advertise verified email identities. Invitation links are bearer secrets, tied to one email, valid for seven days, stored hashed and consumed once. Share them privately. The app does not send invitation messages.
+
+See [phased productivity features and local role-test accounts](IMPLEMENTATION_PHASES.md) for My Work, templates, tasks, collaboration, account controls, and AI drafting.
 
 ## 1. Create a separate local product environment
 
@@ -122,6 +126,8 @@ unset BOOTSTRAP_ADMIN_NAME BOOTSTRAP_ADMIN_EMAIL BOOTSTRAP_ADMIN_PASSWORD BOOTST
 The prompt syntax above is for macOS's default zsh. In Dokploy, when deployment is authorized, run the same compiled bootstrap script from the API service's terminal with those temporary environment values; remove them afterward. For a host/source checkout, `bun run workspace:bootstrap` is equivalent.
 
 ## 7. Dokploy configuration and release boundary
+
+Follow the [step-by-step production deployment walkthrough](DEPLOY_PRODUCT.md) and its dedicated product environment template when publishing the real product.
 
 For a repeatable local browser check with signup enabled and `AI_PROVIDER=mock`, install `scripts/requirements-browser.txt` and Chromium, then run `python scripts/product_browser_smoke.py --base-url https://localhost:13443 --allow-write`. This URL is the local Dokploy verification overlay; use `--base-url http://localhost:3001` for the generic local stack. The script creates synthetic accounts and workspaces. On a separate disposable stack, `python scripts/product_load.py --base-url https://localhost:13443 --allow-write --requests 300 --concurrency 20` checks scoped lists, aggregates, team data and cached mock explanations under concurrent requests. It refuses non-local hosts and live AI. Both scripts write their reports and screenshots under `/tmp` by default. Load-check results depend on the host and are not a capacity promise.
 

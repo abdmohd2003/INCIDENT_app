@@ -9,9 +9,7 @@ type SendEmailInput = {
   html?: string;
 };
 
-let transporter:
-  | ReturnType<typeof nodemailer.createTransport>
-  | undefined;
+let transporter: ReturnType<typeof nodemailer.createTransport> | undefined;
 
 const isEmailEnabled = env.NOTIFICATION_EMAIL_ENABLED;
 
@@ -26,7 +24,13 @@ const getTransporter = () => {
     return transporter;
   }
 
-  const { SMTP_HOST: host, SMTP_PORT: port, SMTP_SECURE: secure, SMTP_USER: user, SMTP_PASS: pass } = env;
+  const {
+    SMTP_HOST: host,
+    SMTP_PORT: port,
+    SMTP_SECURE: secure,
+    SMTP_USER: user,
+    SMTP_PASS: pass,
+  } = env;
 
   if (!host) {
     throw new Error("SMTP_HOST is required when email delivery is enabled");
@@ -44,6 +48,9 @@ const getTransporter = () => {
     host,
     port,
     secure,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
     auth: {
       user,
       pass,
@@ -57,10 +64,7 @@ export const verifyEmailTransport = async () => {
   const currentTransporter = getTransporter();
 
   if (!currentTransporter) {
-    logger.info(
-      { emailEnabled: false },
-      "SMTP verification skipped",
-    );
+    logger.info({ emailEnabled: false }, "SMTP verification skipped");
 
     return;
   }

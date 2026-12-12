@@ -33,12 +33,7 @@ function LoginPageContent() {
 
       router.replace(redirect);
     }
-  }, [
-    isAuthenticated,
-    isLoading,
-    router,
-    searchParams,
-  ]);
+  }, [isAuthenticated, isLoading, router, searchParams]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,9 +60,7 @@ function LoginPageContent() {
       router.replace(redirect);
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Unable to sign in";
+        error instanceof Error ? error.message : "Unable to sign in";
 
       setError(message);
     } finally {
@@ -83,7 +76,12 @@ function LoginPageContent() {
     );
   }
 
-  if (authConfig.data?.demoEnabled) return <DemoAccessScreen destination={safeRedirect(searchParams.get("redirect"))} />;
+  if (authConfig.data?.demoEnabled)
+    return (
+      <DemoAccessScreen
+        destination={safeRedirect(searchParams.get("redirect"))}
+      />
+    );
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
@@ -98,9 +96,7 @@ function LoginPageContent() {
             <ShieldAlert className="h-5 w-5 text-primary" />
           </div>
 
-          <h1 className="text-xl font-semibold tracking-tight">
-            Tracelorn
-          </h1>
+          <h1 className="text-xl font-semibold tracking-tight">Tracelorn</h1>
 
           <p className="mt-2 text-sm text-muted-foreground">
             Sign in to continue to your workspace.
@@ -108,15 +104,9 @@ function LoginPageContent() {
         </div>
 
         <div className="rounded-xl border border-border bg-card/80 p-6 shadow-xl shadow-black/10 backdrop-blur">
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-5"
-          >
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label
-                htmlFor="email"
-                className="text-sm font-medium"
-              >
+              <label htmlFor="email" className="text-sm font-medium">
                 Email
               </label>
 
@@ -134,10 +124,7 @@ function LoginPageContent() {
             </div>
 
             <div className="space-y-2">
-              <label
-                htmlFor="password"
-                className="text-sm font-medium"
-              >
+              <label htmlFor="password" className="text-sm font-medium">
                 Password
               </label>
 
@@ -149,23 +136,15 @@ function LoginPageContent() {
                   autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}
-                  onChange={(event) =>
-                    setPassword(event.target.value)
-                  }
+                  onChange={(event) => setPassword(event.target.value)}
                   disabled={isSubmitting}
                   className="h-10 w-full rounded-md border border-input bg-background px-3 pr-10 text-sm outline-none transition placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
                 />
 
                 <button
                   type="button"
-                  aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
-                  }
-                  onClick={() =>
-                    setShowPassword((current) => !current)
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((current) => !current)}
                   disabled={isSubmitting}
                   className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50"
                 >
@@ -192,25 +171,34 @@ function LoginPageContent() {
               disabled={isSubmitting}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting && (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              )}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
 
               {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
+          <Link
+            href="/account-help"
+            className="mt-4 inline-block text-sm text-primary hover:underline"
+          >
+            Forgot your password?
+          </Link>
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Secure access to issue response operations.
         </p>
 
-        {authConfig.data?.registrationEnabled && <p className="mt-4 text-center text-sm text-muted-foreground">
-          New to the workspace?{" "}
-          <Link href="/register" className="font-medium text-primary hover:underline">
-            Create an account
-          </Link>
-        </p>}
+        {authConfig.data?.registrationEnabled && (
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            New to the workspace?{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        )}
       </section>
     </main>
   );

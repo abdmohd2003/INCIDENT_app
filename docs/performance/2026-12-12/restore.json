@@ -1,0 +1,17 @@
+{
+  "result": "passed",
+  "separate_database": true,
+  "tables_verified": [
+    "User",
+    "Workspace",
+    "WorkspaceMember",
+    "Incident",
+    "IncidentComment",
+    "IncidentEvent",
+    "IssueTask",
+    "IssueAttachment",
+    "SavedView",
+    "IncidentExplanation"
+  ],
+  "method": "PostgreSQL custom-format logical dump and restore; matching per-table JSON content hashes"
+}

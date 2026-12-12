@@ -1,0 +1,39 @@
+name: Encrypted product backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * 0"
+permissions:
+  contents: read
+concurrency:
+  group: product-database-maintenance
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.TRACELORN_BACKUPS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PGDATABASE: ${{ secrets.NEON_DIRECT_DATABASE_URL }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Install encryption tool
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Stream an encrypted PostgreSQL snapshot (no plaintext artifact)
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${PGDATABASE:?Set NEON_DIRECT_DATABASE_URL}"
+          : "${BACKUP_AGE_RECIPIENT:?Set BACKUP_AGE_RECIPIENT}"
+          [[ "$BACKUP_AGE_RECIPIENT" == age1* ]]
+          umask 077
+          docker run --rm -e PGDATABASE postgres:17-alpine pg_dump --format=custom --no-owner --no-acl |
+            age -r "$BACKUP_AGE_RECIPIENT" -o tracelorn.dump.age
+          # Leave room in GitHub's free artifact allowance. Larger DBs need another destination.
+          [[ $(stat -c%s tracelorn.dump.age) -le 52428800 ]]
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: encrypted-product-backup
+          path: tracelorn.dump.age
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,52 @@
+{
+  "load_summary": [
+    {
+      "version": "before",
+      "concurrency": 20,
+      "p50_ms": 98.31,
+      "p95_ms": 187.78,
+      "requests_per_second": 188.17,
+      "failures": 0
+    },
+    {
+      "version": "before",
+      "concurrency": 50,
+      "p50_ms": 184.07,
+      "p95_ms": 399.47,
+      "requests_per_second": 234.45,
+      "failures": 0
+    },
+    {
+      "version": "before",
+      "concurrency": 100,
+      "p50_ms": 344.26,
+      "p95_ms": 1135.03,
+      "requests_per_second": 216.07,
+      "failures": 0
+    },
+    {
+      "version": "after",
+      "concurrency": 20,
+      "p50_ms": 91.84,
+      "p95_ms": 177.08,
+      "requests_per_second": 209.14,
+      "failures": 0
+    },
+    {
+      "version": "after",
+      "concurrency": 50,
+      "p50_ms": 161.91,
+      "p95_ms": 376.0,
+      "requests_per_second": 260.05,
+      "failures": 0
+    },
+    {
+      "version": "after",
+      "concurrency": 100,
+      "p50_ms": 374.34,
+      "p95_ms": 1196.08,
+      "requests_per_second": 207.1,
+      "failures": 0
+    }
+  ]
+}

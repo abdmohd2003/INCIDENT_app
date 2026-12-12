@@ -3,7 +3,21 @@
 import { useEffect, useState } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
-import { CommandPalette } from "@/components/shell/command-palette";
+import dynamic from "next/dynamic";
+const CommandPalette = dynamic(
+  () =>
+    import("@/components/shell/command-palette").then((m) => m.CommandPalette),
+  {
+    loading: () => (
+      <p
+        role="status"
+        className="fixed bottom-4 right-4 z-50 rounded bg-card p-3 shadow"
+      >
+        Opening search…
+      </p>
+    ),
+  },
+);
 import { Header } from "@/components/shell/header";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Dialog } from "@base-ui/react/dialog";
@@ -63,8 +77,8 @@ export default function ProtectedLayout({
         {isDemo && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 px-4 py-3 text-xs text-muted-foreground lg:ml-60">
             <p>
-              Public demo · Fictional issues. Explore freely; issue data
-              is read-only.
+              Public demo · Fictional issues. Explore freely; issue data is
+              read-only.
             </p>
             <Link href="/guide" className="text-primary hover:underline">
               First visit? Start here
@@ -80,7 +94,9 @@ export default function ProtectedLayout({
           {children}
         </main>
 
-        <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+        {commandOpen && (
+          <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+        )}
       </div>
     </AuthGuard>
   );

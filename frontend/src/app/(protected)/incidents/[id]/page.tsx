@@ -17,7 +17,24 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { IncidentFormDialog } from "@/components/incidents/incident-form-dialog";
+import dynamic from "next/dynamic";
+const IncidentFormDialog = dynamic(
+  () =>
+    import("@/components/incidents/incident-form-dialog").then(
+      (m) => m.IncidentFormDialog,
+    ),
+  {
+    loading: () => (
+      <p
+        role="status"
+        className="fixed bottom-4 right-4 z-50 rounded bg-card p-3 shadow"
+      >
+        Opening issue form…
+      </p>
+    ),
+  },
+);
+import { IssueWorkPanel } from "@/components/incidents/issue-work-panel";
 import { IncidentExplanation } from "@/components/incidents/incident-explanation";
 import { SeverityBadge } from "@/components/incidents/severity-badge";
 import { StatusBadge } from "@/components/incidents/status-badge";
@@ -79,6 +96,8 @@ export default function IncidentDetailsPage() {
   const reopenMutation = useReopenIncident(id);
   const assignMutation = useAssignIncident(id);
   const [editOpen, setEditOpen] = useState(false);
+  const [formLoaded, setFormLoaded] = useState(false);
+
   const [comment, setComment] = useState("");
   const commentMutation = useAddIncidentComment(id);
 
@@ -104,9 +123,7 @@ export default function IncidentDetailsPage() {
           className="rounded-lg border border-destructive/30 bg-card p-6"
         >
           <p className="text-sm text-destructive">
-            {error instanceof Error
-              ? error.message
-              : "Failed to load issue."}
+            {error instanceof Error ? error.message : "Failed to load issue."}
           </p>
         </div>
       </div>
@@ -247,7 +264,10 @@ export default function IncidentDetailsPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setEditOpen(true)}
+              onClick={() => {
+                setFormLoaded(true);
+                setEditOpen(true);
+              }}
             >
               Edit
             </Button>
@@ -289,6 +309,7 @@ export default function IncidentDetailsPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-6">
           <IncidentExplanation incidentId={id} />
+          <IssueWorkPanel issue={incident} canWrite={canMutate} />
           <section
             id="incident-context"
             className="scroll-mt-24 rounded-lg border border-border bg-card p-5"
@@ -349,6 +370,30 @@ export default function IncidentDetailsPage() {
                 <label htmlFor="incident-comment" className="sr-only">
                   Add a comment
                 </label>
+                {canMutate && (
+                  <label className="mb-3 block space-y-2 text-sm">
+                    Mention a teammate
+                    <select
+                      aria-label="Mention a teammate"
+                      className="min-h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value)
+                          setComment(
+                            (text) =>
+                              `${text}${text && !text.endsWith(" ") ? " " : ""}@${e.target.value} `,
+                          );
+                      }}
+                    >
+                      <option value="">Choose a teammate</option>
+                      {usersData?.users.map((person) => (
+                        <option key={person.id} value={person.email}>
+                          {person.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <Textarea
                   id="incident-comment"
                   value={comment}
@@ -408,7 +453,11 @@ export default function IncidentDetailsPage() {
                           : Activity;
 
                   return (
-                    <li key={event.id} id={`event-${event.id}`} className="flex scroll-mt-24 gap-3">
+                    <li
+                      key={event.id}
+                      id={`event-${event.id}`}
+                      className="flex scroll-mt-24 gap-3"
+                    >
                       <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground">
                         <EventIcon className="size-3.5" />
                       </span>
@@ -512,7 +561,7 @@ export default function IncidentDetailsPage() {
               <div>
                 <dt className="text-xs text-muted-foreground">Issue ID</dt>
                 <dd className="mt-1 break-all font-mono text-xs">
-                  {incident.id}
+                  {incident.number ? `TRC-${incident.number}` : incident.id}
                 </dd>
               </div>
               <div>
@@ -546,12 +595,14 @@ export default function IncidentDetailsPage() {
         </aside>
       </div>
 
-      <IncidentFormDialog
-        mode="edit"
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        incident={incident}
-      />
+      {(editOpen || formLoaded) && (
+        <IncidentFormDialog
+          mode="edit"
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          incident={incident}
+        />
+      )}
     </div>
   );
 }

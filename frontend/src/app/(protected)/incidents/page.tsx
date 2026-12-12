@@ -27,7 +27,23 @@ import {
   SEVERITY_LABELS,
 } from "@/components/incidents/severity-badge";
 import { StatusBadge } from "@/components/incidents/status-badge";
-import { IncidentFormDialog } from "@/components/incidents/incident-form-dialog";
+import dynamic from "next/dynamic";
+const IncidentFormDialog = dynamic(
+  () =>
+    import("@/components/incidents/incident-form-dialog").then(
+      (m) => m.IncidentFormDialog,
+    ),
+  {
+    loading: () => (
+      <p
+        role="status"
+        className="fixed bottom-4 right-4 z-50 rounded bg-card p-3 shadow"
+      >
+        Opening issue form…
+      </p>
+    ),
+  },
+);
 import { useIncidents, useUsers } from "@/hooks/incidents/use-incidents";
 import { useCan } from "@/lib/auth/use-can";
 import type {
@@ -98,6 +114,8 @@ export default function IncidentsPage() {
   const page = parsePage(rawPage);
   const assigneeId = rawAssigneeId || undefined;
   const createOpen = searchParams.get("create") === "1";
+  const [formLoaded, setFormLoaded] = useState(createOpen);
+  if (createOpen && !formLoaded) setFormLoaded(true);
   const debouncedSearch = useDebouncedValue(search);
 
   const updateListParams = useCallback(
@@ -207,9 +225,7 @@ export default function IncidentsPage() {
     <div className="workspace-page">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-            Issues
-          </h1>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">Issues</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Find an issue, see its impact, and follow the response.
           </p>
@@ -224,8 +240,7 @@ export default function IncidentsPage() {
           </Button>
         ) : (
           <p className="max-w-sm text-sm text-muted-foreground" role="note">
-            You’re exploring as a viewer. Open any issue to read its
-            response.
+            You’re exploring as a viewer. Open any issue to read its response.
           </p>
         )}
       </header>
@@ -407,9 +422,7 @@ export default function IncidentsPage() {
           className="rounded-lg border border-destructive/30 bg-card p-8 text-center"
         >
           <p className="text-sm text-destructive">
-            {error instanceof Error
-              ? error.message
-              : "Failed to load issues."}
+            {error instanceof Error ? error.message : "Failed to load issues."}
           </p>
         </div>
       ) : incidents.length === 0 ? (
@@ -529,7 +542,7 @@ export default function IncidentsPage() {
         </div>
       )}
 
-      {canWrite && (
+      {canWrite && (createOpen || formLoaded) && (
         <IncidentFormDialog
           mode="create"
           open={createOpen}

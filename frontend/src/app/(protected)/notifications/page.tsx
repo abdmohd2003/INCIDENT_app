@@ -20,6 +20,7 @@ export default function NotificationsPage() {
   const queryClient = useQueryClient();
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["notifications", page],
+    refetchInterval: 60_000,
     queryFn: () =>
       apiClient<{ data: Notification[]; pagination: IncidentPagination }>(
         `/notifications?page=${page}`,

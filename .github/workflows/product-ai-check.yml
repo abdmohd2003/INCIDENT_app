@@ -1,0 +1,37 @@
+name: Check free AI model metadata
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Exact OpenRouter model ID ending in :free"
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://unused:unused@localhost/unused_test
+      AI_ENABLED: "true"
+      AI_PROVIDER: openrouter
+      AI_MODEL: ${{ inputs.model }}
+      OPENROUTER_API_KEY: metadata-only-placeholder-not-used-for-inference
+      OPENROUTER_MAX_PROMPT_PRICE: "0"
+      OPENROUTER_MAX_COMPLETION_PRICE: "0"
+      OPENROUTER_REASONING_EFFORT: low
+      LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - name: Require a free model
+        run: bun -e 'if (!process.env.AI_MODEL?.endsWith(":free")) process.exit(1)'
+      - run: bun run ai:check

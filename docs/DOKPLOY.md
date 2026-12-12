@@ -1,5 +1,9 @@
 # Dokploy on a small cloud VM
 
+For free hosting without a payment card or VPS, use [the Netlify + Neon + Upstash guide](DEPLOY_FREE.md). This document covers the Docker/server profile.
+
+For the real, invitation-only product with OpenRouter, follow the complete [product deployment walkthrough](DEPLOY_PRODUCT.md) and use [`docker/product.production.env.example`](../docker/product.production.env.example). The original public-demo settings below describe a separate fictional installation.
+
 This targets **free, self-hosted Dokploy on your own server**, not a free managed Dokploy server. Use at least **4 GB RAM, 2 vCPUs, and 30 GB disk** for the complete installation. An eligible Oracle Always Free VM is one possible host; capacity, idle reclamation, and provider quotas still apply. The profile does not promise uptime or arbitrary traffic capacity. Nothing here has been deployed publicly or published to a registry.
 
 ## Runtime profile

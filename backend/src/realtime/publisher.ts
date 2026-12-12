@@ -1,3 +1,4 @@
+import { env } from "../config/env.js";
 import { getIO } from "./socket.js";
 import {
   REALTIME_EVENTS,
@@ -9,6 +10,7 @@ const publishIncidentEvent = (
   event: RealtimeEvent,
   payload: IncidentRealtimePayload,
 ) => {
+  if (env.HOSTING_MODE === "serverless") return;
   getIO().to(`workspace:${payload.workspaceId}`).emit(event, payload);
 };
 
@@ -18,8 +20,9 @@ export const publishIncidentCreated = (payload: IncidentRealtimePayload) =>
 export const publishIncidentUpdated = (payload: IncidentRealtimePayload) =>
   publishIncidentEvent(REALTIME_EVENTS.INCIDENT_UPDATED, payload);
 
-export const publishIncidentStatusChanged = (payload: IncidentRealtimePayload) =>
-  publishIncidentEvent(REALTIME_EVENTS.INCIDENT_STATUS_CHANGED, payload);
+export const publishIncidentStatusChanged = (
+  payload: IncidentRealtimePayload,
+) => publishIncidentEvent(REALTIME_EVENTS.INCIDENT_STATUS_CHANGED, payload);
 
 export const publishIncidentAssigned = (payload: IncidentRealtimePayload) =>
   publishIncidentEvent(REALTIME_EVENTS.INCIDENT_ASSIGNED, payload);
